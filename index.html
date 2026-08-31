@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ops Management System & NMA Master Hub – by Mohamed Gohbish</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+        :root {
+            --font-main: 'Cairo', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --radius-sm: 0.8rem;
+            --radius-md: 1.2rem;
+            --radius-lg: 1.8rem;
+            --radius-xl: 2.2rem;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
+        html { scroll-behavior: smooth; }
+        :root {
+            --bg-a: #0b1220;
+            --bg-b: #131c31;
+            --bg: rgba(11, 18, 32, 0.78);
+            --card: rgba(18, 26, 44, 0.6);
+            --card-solid: #131c31;
+            --border: rgba(255,255,255,0.10);
+            --border-strong: rgba(255,255,255,0.20);
+            --accent: #3b82f6;
+            --accent-2: #60a5fa;
+            --text: #eef2f9;
+            --text-dim: rgba(238,242,249,0.65);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --shadow: 0 16px 40px rgba(0,0,0,0.45);
+            --shadow-sm: 0 4px 14px rgba(0,0,0,0.25);
+            --glow: 0 0 0 3px rgba(59,130,246,0.18);
+        }
+        [data-theme="light"] {
+            --bg-a: #eef2ff; --bg-b: #f8fafc;
+            --bg: rgba(238, 242, 255, 0.85);
+            --card: rgba(255,255,255,0.72);
+            --card-solid: #ffffff;
+            --border: rgba(15,23,42,0.10);
+            --border-strong: rgba(15,23,42,0.18);
+            --text: #0f172a;
+            --text-dim: rgba(15,23,42,0.6);
+            --accent: #2563eb;
+            --accent-2: #3b82f6;
+            --shadow: 0 16px 40px rgba(15,23,42,0.12);
+            --shadow-sm: 0 4px 14px rgba(15,23,42,0.08);
+            --glow: 0 0 0 3px rgba(37,99,235,0.16);
+        }
+        [data-theme="midnight"] {
+            --bg-a: #000000; --bg-b: #14110a;
+            --bg: rgba(0,0,0,0.9);
+            --card: rgba(20,17,10,0.62);
+            --card-solid: #16130c;
+            --border: rgba(245,158,11,0.16);
+            --border-strong: rgba(245,158,11,0.32);
+            --text: #fffbeb;
+            --text-dim: rgba(255,251,235,0.65);
+            --accent: #f59e0b;
+            --accent-2: #fbbf24;
+            --shadow: 0 16px 40px rgba(0,0,0,0.55);
+            --shadow-sm: 0 4px 14px rgba(0,0,0,0.35);
+            --glow: 0 0 0 3px rgba(245,158,11,0.2);
+        }
+        [data-theme="glass"] {
+            --bg-a: #1a1a2e; --bg-b: #23233c;
+            --bg: rgba(26,26,46,0.62);
+            --card: rgba(255,255,255,0.07);
+            --card-solid: #201f33;
+            --border: rgba(255,255,255,0.16);
+            --border-strong: rgba(255,255,255,0.30);
+            --text: #ffffff;
+            --text-dim: rgba(255,255,255,0.65);
+            --accent: #a855f7;
+            --accent-2: #c084fc;
+            --shadow: 0 16px 40px rgba(0,0,0,0.5);
+            --shadow-sm: 0 4px 14px rgba(0,0,0,0.3);
+            --glow: 0 0 0 3px rgba(168,85,247,0.22);
+        }
+        [data-theme="deepblue"] {
+            --bg-a: #061626; --bg-b: #0a1e33;
+            --bg: rgba(10,25,47,0.85);
+            --card: rgba(17,34,64,0.58);
+            --card-solid: #0e2039;
+            --border: rgba(100,255,218,0.14);
+            --border-strong: rgba(100,255,218,0.28);
+            --text: #ccd6f6;
+            --text-dim: rgba(204,214,246,0.65);
+            --accent: #64ffda;
+            --accent-2: #7bffe2;
+            --shadow: 0 16px 40px rgba(0,0,0,0.45);
+            --shadow-sm: 0 4px 14px rgba(0,0,0,0.3);
+            --glow: 0 0 0 3px rgba(100,255,218,0.2);
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(160deg, var(--bg-a), var(--bg-b));
+            background-attachment: fixed;
+            color: var(--text);
+            transition: background 0.4s var(--ease), color 0.4s var(--ease);
+            line-height: 1.5;
+        }
+        ::selection { background: var(--accent); color: #fff; }
+        ::-webkit-scrollbar { width: 9px; height: 9px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid var(--accent); outline-offset: 2px;
+        }
+        .page { display: none; animation: fadeSlide 0.4s var(--ease); }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        .glass-card, .item-card { transition: transform 0.25s var(--ease), box-shadow 0.3s var(--ease), border-color 0.25s; }
+        .glass-card:hover { box-shadow: var(--shadow); border-color: var(--border-strong); }
+        .item-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+        .sidebar {
+            position: fixed; top: 0; right: -300px; width: 280px; height: 100%;
+            background: var(--card-solid); backdrop-filter: blur(24px);
+            border-left: 1px solid var(--border); z-index: 200; transition: right 0.35s var(--ease);
+            padding: 1.5rem 1.1rem; display: flex; flex-direction: column; gap: 0.4rem;
+            box-shadow: -20px 0 40px rgba(0,0,0,0.3);
+        }
+        .sidebar.open { right: 0; }
+        .sidebar::before {
+            content: "Ops Hub"; display: block; font-weight: 800; font-size: 1.15rem;
+            letter-spacing: 0.3px; color: var(--accent); margin-bottom: 0.6rem; padding: 0 0.4rem;
+        }
+        .sidebar .close-btn {
+            position: absolute; top: 1.1rem; left: 1.1rem; background: none; border: none;
+            font-size: 1.25rem; cursor: pointer; color: var(--text-dim); transition: 0.2s;
+            width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        }
+        .sidebar .close-btn:hover { color: var(--text); background: rgba(128,128,128,0.15); transform: rotate(90deg); }
+        .sidebar .nav-item {
+            padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); cursor: pointer;
+            display: flex; align-items: center; gap: 13px; transition: 0.2s var(--ease);
+            font-weight: 500; font-size: 0.92rem; color: var(--text-dim);
+        }
+        .sidebar .nav-item i { width: 18px; text-align: center; color: var(--accent); font-size: 0.95rem; }
+        .sidebar .nav-item:hover { background: rgba(128,128,128,0.12); color: var(--text); transform: translateX(-4px); }
+        .sidebar .nav-item.active { background: var(--accent); color: #fff; }
+        .sidebar .nav-item.active i { color: #fff; }
+        .top-nav {
+            background: var(--card-solid); backdrop-filter: blur(24px);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.7rem 1.5rem; position: sticky; top: 0; z-index: 150;
+            border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm);
+        }
+        .menu-btn {
+            background: var(--accent); border: none; padding: 0.5rem 1.3rem; border-radius: var(--radius-xl);
+            color: white; cursor: pointer; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.2px;
+            transition: transform 0.2s var(--ease), filter 0.2s; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .menu-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+        .menu-btn:active { transform: translateY(0); }
+        #langSelector {
+            width: auto; margin: 0; padding: 0.5rem 1rem; border-radius: var(--radius-xl);
+            background: rgba(128,128,128,0.14); font-weight: 600; font-size: 0.85rem; cursor: pointer;
+        }
+        .container { max-width: 1400px; margin: 1.5rem auto; padding: 0 1.2rem 3rem; }
+        .glass-card {
+            background: var(--card); backdrop-filter: blur(20px); border-radius: var(--radius-lg);
+            border: 1px solid var(--border); padding: 1.6rem; margin-bottom: 1.5rem;
+        }
+        .page.active { display: block; }
+        h2 {
+            font-size: 1.35rem; margin-bottom: 1.1rem; font-weight: 700; letter-spacing: -0.2px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        h3 { font-size: 1.02rem; font-weight: 600; margin-bottom: 0.6rem; color: var(--text-dim); }
+        label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-dim); margin-bottom: 0.3rem; letter-spacing: 0.2px; }
+        .btn-primary, .btn-secondary {
+            border: none; padding: 0.55rem 1.3rem; border-radius: var(--radius-xl); font-weight: 700;
+            cursor: pointer; font-size: 0.85rem; transition: transform 0.2s var(--ease), filter 0.2s, background 0.2s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary { background: var(--accent); color: white; box-shadow: var(--shadow-sm); }
+        .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: var(--glow); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-secondary { background: rgba(128,128,128,0.16); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { transform: translateY(-2px); background: rgba(128,128,128,0.24); }
+        .btn-secondary:active { transform: translateY(0); }
+        input, select, textarea {
+            width: 100%; padding: 0.65rem 0.9rem; background: rgba(128,128,128,0.10);
+            border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text);
+            margin-bottom: 0.7rem; font-size: 0.86rem; transition: 0.2s var(--ease);
+        }
+        input::placeholder, textarea::placeholder { color: var(--text-dim); opacity: 0.7; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--glow); background: rgba(128,128,128,0.14); }
+        .form-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+        .form-row > div { flex: 1; min-width: 160px; }
+        .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-top: 1rem; }
+        @media (max-width: 700px) {
+            .items-grid { grid-template-columns: 1fr; }
+            .form-row { flex-direction: column; }
+            .container { padding: 0 0.8rem 2rem; margin: 1rem auto; }
+            .glass-card { padding: 1.15rem; border-radius: var(--radius-md); }
+            .top-bar > div:first-child { font-size: 0.95rem; }
+            .clock { font-size: 1rem; padding: 5px 12px; }
+        }
+        .item-card {
+            background: rgba(128,128,128,0.08); border-radius: var(--radius-sm); padding: 0.55rem 0.7rem;
+            display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+            border-left: 4px solid var(--danger); font-size: 0.8rem;
+        }
+        .status-done { border-left-color: var(--success); background: rgba(16,185,129,0.10); }
+        .item-card select { width: 96px; font-size: 0.75rem; padding: 0.3rem 0.5rem; margin-bottom: 0; }
+        .item-card input { flex: 1; min-width: 100px; font-size: 0.75rem; padding: 0.3rem 0.5rem; margin-bottom: 0; }
+        .progress-bar { height: 7px; background: rgba(128,128,128,0.16); border-radius: 8px; overflow: hidden; margin: 0.7rem 0; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--success), var(--accent-2)); transition: width 0.35s var(--ease); }
+        .attach-list { font-size: 0.7rem; margin-top: 0.3rem; display: flex; flex-wrap: wrap; gap: 0.4rem; grid-column: 1/-1; }
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center; z-index: 1100; animation: fadeSlide 0.25s var(--ease);
+        }
+        .modal-content {
+            background: var(--card-solid); border-radius: var(--radius-lg); padding: 1.6rem; max-width: 550px;
+            width: 90%; max-height: 82vh; overflow-y: auto; border: 1px solid var(--border); box-shadow: var(--shadow);
+        }
+        #loginOverlay {
+            position: fixed; inset: 0; background: linear-gradient(160deg, var(--bg-a), var(--bg-b));
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .login-box {
+            background: var(--card); backdrop-filter: blur(28px); padding: 2.4rem 2rem; border-radius: var(--radius-xl);
+            width: 360px; max-width: 90vw; text-align: center; border: 1px solid var(--border);
+            box-shadow: var(--shadow); animation: fadeSlide 0.5s var(--ease);
+        }
+        .login-box h1 { font-size: 1.3rem; font-weight: 800; margin: 0.7rem 0 0.15rem; letter-spacing: -0.2px; }
+        .login-box p { color: var(--text-dim); font-size: 0.82rem; }
+        .login-box input { text-align: center; }
+        table { width: 100%; border-collapse: collapse; background: rgba(128,128,128,0.06); border-radius: var(--radius-md); overflow: auto; display: block; font-size: 0.78rem; }
+        th, td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+        th { background: var(--accent); color: #fff; font-size: 0.82rem; font-weight: 700; position: sticky; top: 0; }
+        tbody tr:hover { background: rgba(128,128,128,0.08); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-weight: 700; font-size: 1.05rem; }
+        .clock {
+            font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 1.1rem; font-weight: 700;
+            background: rgba(128,128,128,0.12); padding: 6px 16px; border-radius: 40px; letter-spacing: 0.5px;
+            border: 1px solid var(--border);
+        }
+        .other-input { margin-top: 0.4rem; display: none; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .preview-box { background: rgba(128,128,128,0.08); padding: 1rem; border-radius: var(--radius-md); font-family: 'JetBrains Mono', monospace; white-space: pre-wrap; margin: 1rem 0; font-size: 0.8rem; border: 1px solid var(--border); }
+        .settings-icon { cursor: pointer; font-size: 1.25rem; transition: 0.2s; color: var(--text-dim); }
+        .settings-icon:hover { transform: rotate(15deg); color: var(--accent); }
+        .delete-user-btn, .delete-email-btn, .delete-provider-btn, .delete-transfer-btn {
+            background: var(--danger); border: none; border-radius: var(--radius-xl); padding: 3px 10px; margin-left: 8px;
+            cursor: pointer; color: white; font-size: 0.7rem; font-weight: 700; transition: 0.2s;
+        }
+        .delete-user-btn:hover, .delete-email-btn:hover, .delete-provider-btn:hover, .delete-transfer-btn:hover { filter: brightness(1.15); transform: scale(1.04); }
+        .file-item, .email-item, .provider-item, .transfer-item {
+            display: flex; justify-content: space-between; align-items: center; margin: 6px 0; padding: 7px 10px;
+            background: rgba(128,128,128,0.08); border-radius: var(--radius-sm); font-size: 0.78rem; border: 1px solid var(--border);
+        }
+        .theme-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem; }
+        .theme-btn {
+            background: rgba(128,128,128,0.1); border: 1px solid var(--border); border-radius: var(--radius-xl);
+            padding: 6px 14px; cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--text); transition: 0.2s var(--ease);
+        }
+        .theme-btn:hover { background: var(--accent); color: white; border-color: var(--accent); transform: translateY(-2px); }
+        .toast {
+            position: fixed; bottom: 25px; right: 25px; background: var(--card-solid); padding: 0.65rem 1.4rem;
+            border-radius: var(--radius-xl); border-left: 4px solid var(--accent); z-index: 1000; font-size: 0.85rem;
+            font-weight: 600; animation: fadeInOut 2.8s; box-shadow: var(--shadow);
+        }
+        @keyframes fadeInOut { 0% { opacity: 0; transform: translateX(40px); } 15% { opacity: 1; transform: translateX(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(40px); } }
+        .powered { text-align: center; margin-top: 1.2rem; font-size: 0.7rem; opacity: 0.7; letter-spacing: 0.3px; border-top: 1px dashed var(--border); padding-top: 0.8rem; color: var(--accent); }
+        .badge {
+            display: inline-block; padding: 4px 12px; border-radius: var(--radius-xl); background: rgba(59,130,246,0.16);
+            color: var(--accent-2); font-weight: 700; font-size: 0.78rem; border: 1px solid var(--border);
+        }
+
+        /* Styles specific for NMA / CCO Hub integrated view */
+        .upload-area-hub {
+            background: rgba(128,128,128,0.06);
+            border: 2px dashed var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 34px 16px;
+            text-align: center;
+            margin-bottom: 24px;
+            transition: all 0.2s var(--ease);
+            cursor: pointer;
+        }
+        .upload-area-hub:hover, .upload-area-hub.dragover {
+            border-color: var(--accent);
+            background: rgba(59,130,246,0.08);
+        }
+        table.cco-view {
+            direction: ltr;
+            color: #0f172a;
+            background-color: #ffffff;
+        }
+        table.cco-view th, table.cco-view td {
+            border: 1px solid #cbd5e1;
+            white-space: nowrap;
+            font-size: 12px;
+            color: #0f172a;
+        }
+        table.cco-view th { position: static; }
+        table.cco-view .header-title {
+            font-weight: bold;
+            font-size: 14px;
+            background-color: #e9ecef;
+            text-align: left;
+        }
+        table.cco-view .sub-header {
+            font-weight: bold;
+            background-color: #f1f3f5;
+            text-align: left;
+        }
+        table.cco-view .col-header {
+            font-weight: bold;
+            background-color: #fbbf24;
+            color: #1e293b;
+        }
+        table.cco-view .notes-td {
+            text-align: right;
+            direction: rtl;
+            font-size: 12px;
+            padding: 10px;
+            background-color: #fff9db;
+        }
+        .remark-highlight {
+            color: #dc2626;
+            font-weight: 700;
+        }
+</head>
+<body>
+<div id="loginOverlay"><div class="login-box"><i class="fas fa-bolt" style="font-size: 2.8rem; color: var(--accent);"></i><h1>Ops Management System</h1><p style="margin-bottom:1rem;">by Mohamed Gohbish</p><input type="text" id="username" placeholder="Username"><input type="password" id="password" placeholder="Password"><button class="btn-primary" style="width:100%" onclick="login()">LOGIN</button></div></div>
+<div id="mainApp" style="display:none;">
+    <div class="sidebar" id="sidebar">
+        <button class="close-btn" id="closeSidebarBtn"><i class="fas fa-times"></i></button>
+        <div class="nav-item" data-page="dashboard"><i class="fas fa-clipboard-list"></i> Checklist</div>
+        <div class="nav-item" data-page="nma"><i class="fas fa-chart-line"></i> NMA / CCO Hub</div>
+        <div class="nav-item" data-page="schedule"><i class="fas fa-table"></i> Flight Schedule</div>
+        <div class="nav-item" data-page="letter"><i class="fas fa-envelope-open-text"></i> VIP Letter</div>
+        <div class="nav-item" data-page="fuel"><i class="fas fa-gas-pump"></i> Fuel Release</div>
+        <div class="nav-item" data-page="transfer"><i class="fas fa-shuttle-van"></i> Transfer</div>
+        <div class="nav-item" data-page="hotac"><i class="fas fa-hotel"></i> HOTAC</div>
+        <div class="nav-item" data-page="history"><i class="fas fa-history"></i> Local Log</div>
+        <div class="nav-item" data-page="tools"><i class="fas fa-tools"></i> Tools</div>
+        <div class="nav-item" data-page="settings"><i class="fas fa-cog"></i> Settings</div>
+    </div>
+    <div class="top-nav"><button class="menu-btn" id="menuBtn"><i class="fas fa-bars"></i> Menu</button><select id="langSelector"><option value="en">English</option><option value="ar">العربية</option></select></div>
+    <div class="top-bar"><div><i class="fas fa-tachometer-alt"></i> Ops Management</div><div class="clock" id="liveClock"></div></div>
+    <div class="container">
+        <!-- Dashboard Checklist -->
+        <div id="dashboard" class="page glass-card"><div style="display:flex; justify-content:space-between;"><h2>Flight Checklist</h2><div><button class="btn-secondary" onclick="exportChecklistExcel()"><i class="fas fa-file-excel"></i> Export Excel</button><button class="btn-secondary" onclick="resetManualChecklist()"><i class="fas fa-plus"></i> New Manual</button></div></div>
+            <textarea id="rawInput" rows="2" placeholder="Paste flight data (e.g., NE200 9K-CAN CAI/KWI DH 08:00 10:35)"></textarea>
+            <button class="btn-primary" onclick="parseFlights()">Analyze Flights</button>
+            <div id="flightList" style="display:none; margin-top:1rem;"><h3>Detected Flights</h3><div id="flightsBody"></div></div>
+            <div id="checklistArea" style="display:none; margin-top:1rem;"><h3 id="activeFlightTitle"></h3><div class="progress-bar"><div class="progress-fill" id="progFill"></div></div><div id="checklistContainer" class="items-grid"></div><div style="display:flex; gap:1rem; margin-top:1rem;"><button class="btn-primary" style="background:#10b981; flex:1" onclick="saveLocalFlight()">💾 Save Locally</button><button class="btn-secondary" onclick="clearChecklist()">Clear</button></div></div><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        
+        <!-- NMA / CCO Hub Page (Merged Code from source 10 & 11) -->
+        <div id="nma" class="page glass-card">
+            <h2>NMA Master Schedule & CCO Hub</h2>
+            <div class="upload-area-hub" id="nmaDropZone">
+                <div style="font-size: 48px; margin-bottom: 12px;">📂</div>
+                <div style="font-size: 1.3rem; font-weight: 600; margin-bottom: 6px;">Choose Excel File or Drag & Drop</div>
+                <div style="opacity: 0.8; font-size: 0.95rem;">Supports standard NMA schedule formats (.xlsx, .xls)[cite: 11]</div>
+                <input type="file" id="nmaFileInput" accept=".xlsx, .xls" style="display:none;">
+                <button class="btn-primary" id="nmaSelectBtn" style="margin-top: 12px;">Browse Excel Files</button>
+            </div>
+            <div id="nmaStatsBar" class="glass-card" style="display:none; display:flex; justify-content:space-between; align-items:center; padding: 12px 20px; margin-bottom: 1rem;">
+                <div><span id="nmaRecordCount" class="badge">0 Flights</span></div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-primary" id="nmaDownloadBtn">⬇️ Download Excel (Ops Format)</button>
+                    <button class="btn-success" id="downloadCcoBtn" style="background: #10b981; border:none; padding: 8px 16px; border-radius: 20px; color: white; font-weight: 600; cursor: pointer;">📥 Download CCO Excel</button>
+                    <button class="btn-warning" id="printBtn" style="background: #f59e0b; border:none; padding: 8px 16px; border-radius: 20px; color: #1e293b; font-weight: 600; cursor: pointer;">🖨️ Print CCO View</button>
+                </div>
+            </div>
+            
+            <!-- Controls bar for CCO View Mode filtering -->
+            <div id="ccoControlsBar" class="glass-card" style="display:none; align-items:center; justify-content:space-between; padding: 12px 20px; margin-bottom: 1rem;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-weight:600;">Select Station:</span>
+                    <select id="stationSelect" class="select-input" style="padding: 6px 12px; border-radius: 12px; background: rgba(0,0,0,0.3); color: var(--text); border: 1px solid var(--border);">
+                        <option value="ALL">ALL STATIONS (CAI & SPX)</option>
+                        <option value="CAI">CAI - Cairo Airport</option>
+                        <option value="SPX">SPX - Sphinx Airport</option>
+                    </select>
+                </div>
+                <div>
+                    <span id="ccoFlightCountBadge" class="badge">Showing: 0 flights</span>
+                </div>
+            </div>
+
+            <!-- Standard Ops Table Container -->
+            <div id="nmaTableContainer" style="overflow-x:auto; display:none; margin-bottom: 1.5rem;">
+                <table id="nmaResultTable">
+                    <thead>
+                        <tr><th>#</th><th>Date</th><th>Flight#</th><th>Reg</th><th>ARR</th><th>DEP</th><th>Ground Time</th><th>Route</th><th>Handling</th><th>Remarks</th></tr>
+                    </thead>
+                    <tbody id="nmaTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- CCO Table Container -->
+            <div id="ccoTableContainer" class="table-container" style="overflow-x:auto; display:none; background: #ffffff; border-radius: 1.5rem; padding: 15px;">
+                <table id="ccoTable" class="cco-view">
+                    <!-- Dynamic CCO rows will be injected here -->
+                </table>
+            </div>
+
+            <div id="nmaEmptyState" style="text-align:center; padding:2rem;">⏳ Waiting for schedule file...</div>
+            <div class="powered">⚡ powered by Mohamed Gohbish</div>
+        </div>
+
+        <!-- Flight Schedule -->
+        <div id="schedule" class="page glass-card"><h2>Flight Schedule</h2><textarea id="scheduleInput" rows="3" placeholder="Date|Arln|Flight#|REG|STA|STD|GRND|Route|Hndl ng"></textarea><button class="btn-primary" onclick="updateScheduleFromText()">Update Schedule</button><div id="scheduleTableContainer" style="overflow-x:auto;"></div><button class="btn-secondary" onclick="exportScheduleExcel()">Export Excel</button><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        <!-- VIP Letter -->
+        <div id="letter" class="page glass-card"><h2>VIP Official Letter (Word)</h2><div class="form-row"><div><label>Flight Number</label><input id="vipFlight"></div><div><label>Registration</label><input id="vipReg"></div><div><label>Route</label><input id="vipRoute"></div><div><label>Aircraft Type</label><select id="vipAircraftSelect"><option value="">-- Select --</option><option value="Cessna 172">Cessna 172</option><option value="Piper PA-28">Piper PA-28</option><option value="Cirrus SR22">Cirrus SR22</option><option value="Beechcraft Baron">Beechcraft Baron</option><option value="Daher TBM 910">Daher TBM 910</option><option value="Pilatus PC-12">Pilatus PC-12</option><option value="HondaJet HA-420">HondaJet HA-420</option><option value="Embraer Phenom 300">Embraer Phenom 300</option><option value="Gulfstream G650">Gulfstream G650</option><option value="Bombardier Global 7500">Bombardier Global 7500</option><option value="Boeing 737">Boeing 737</option><option value="Airbus A320">Airbus A320</option><option value="Other">Other</option></select><div id="vipAircraftOtherDiv" class="other-input"><input type="text" id="vipAircraftOther" placeholder="Aircraft type"></div></div></div>
+            <div class="form-row"><div><label>Arrival Date</label><input type="text" id="vipArrDate" class="datepicker"></div><div><label>Arrival Time</label><input type="text" id="vipArrTime" class="timepicker" placeholder="HH:MM"></div><div><label>Departure Date</label><input type="text" id="vipDepDate" class="datepicker"></div><div><label>Departure Time</label><input type="text" id="vipDepTime" class="timepicker" placeholder="HH:MM"></div></div>
+            <div class="form-row"><div><label>Crew Count</label><input id="vipCrew" type="number" value="5"></div><div><label>Passengers</label><input id="vipPax" type="number" value="2"></div><div><label>Clearance Number</label><input id="vipClearance" value="145636"></div></div>
+            <textarea id="vipDelegation" rows="2" placeholder="Delegation description..."></textarea><div><input type="checkbox" id="vipViolation"> <span>Add violation flag</span></div>
+            <button class="btn-primary" id="generateWordBtn">Generate Word Document</button><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        <!-- Fuel Release -->
+        <div id="fuel" class="page glass-card"><h2>Fuel Release (PDF)</h2><div class="form-row"><div><label>Flight date</label><input type="text" id="fuelDate" class="datepicker"></div><div><label>Airport (ICAO)</label><select id="fuelAirportSelect"><option value="">-- Select --</option><option value="HECA">HECA - Cairo</option><option value="HECP">HECP - Cairo West</option><option value="HEGN">HEGN - Hurghada</option><option value="HESH">HESH - Sharm El Sheikh</option><option value="Other">Other</option></select><div id="fuelAirportOtherDiv" class="other-input"><input type="text" id="fuelAirportOther" placeholder="ICAO code"></div></div><div><label>Carrier/operator</label><input id="fuelOperator"></div></div>
+            <div class="form-row"><div><label>Aircraft type</label><select id="fuelAircraftSelect"><option value="">-- Select --</option><option value="Cessna 172">Cessna 172</option><option value="Piper PA-28">Piper PA-28</option><option value="Cirrus SR22">Cirrus SR22</option><option value="Beechcraft Baron">Beechcraft Baron</option><option value="Daher TBM 910">Daher TBM 910</option><option value="Pilatus PC-12">Pilatus PC-12</option><option value="HondaJet HA-420">HondaJet HA-420</option><option value="Embraer Phenom 300">Embraer Phenom 300</option><option value="Gulfstream G650">Gulfstream G650</option><option value="Bombardier Global 7500">Bombardier Global 7500</option><option value="Boeing 737">Boeing 737</option><option value="Airbus A320">Airbus A320</option><option value="Other">Other</option></select><div id="fuelAircraftOtherDiv" class="other-input"><input type="text" id="fuelAircraftOther" placeholder="Aircraft type"></div></div><div><label>Registration</label><input id="fuelReg"></div><div><label>Flight route</label><input id="fuelRoute"></div></div>
+            <div class="form-row"><div><label>Fuel Provider</label><select id="fuelProviderSelect"><option value="custom">-- Select Provider --</option></select><div id="fuelProviderCustomDiv" class="other-input"><input type="email" id="fuelProviderCustomEmail" placeholder="Provider Email"></div></div></div>
+            <div><input type="checkbox" id="fuelViolationFlag"> <span>Add Violation flag (red)</span></div>
+            <button class="btn-primary" id="generateFuelPdfBtn">Download PDF</button><button class="btn-primary" id="openEmailDraftBtn" style="display:none; background:#10b981; margin-top:8px;">Open Email Draft</button>
+            <div id="fuelAdminPanel" style="display:none; margin-top:1rem;"><h4>✈️ Fuel Providers Management</h4><div class="form-row"><div style="flex:1"><input type="text" id="newProviderName" placeholder="Provider Name"></div><div style="flex:1"><input type="email" id="newProviderEmail" placeholder="provider@example.com"></div><div><button class="btn-primary" id="addProviderBtn">Add Provider</button></div></div><div id="providerList"></div></div><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        <!-- Transfer Page -->
+        <div id="transfer" class="page glass-card"><div style="display: flex; justify-content: space-between;"><h2>🚐 Transfer Request</h2><div class="settings-icon" id="transferSettingsIcon">⚙️</div></div>
+            <div class="form-grid"><div><label>Select Transfer Provider</label><select id="transferProviderSelect"><option value="custom">-- Custom / No provider --</option></select></div><div id="transferCustomEmailDiv"><label>Recipient Email (To)</label><input type="email" id="transferCustomEmail" placeholder="transfer@example.com"></div>
+                <div><label>Date</label><input type="text" id="transferDate" class="datepicker"></div>
+                <div><label>Car Type</label><select id="transferCarType"><option value="Coaster">Coaster</option><option value="Bus">Bus</option><option value="Minibus">Minibus</option><option value="Sedan">Sedan</option><option value="SUV">SUV</option><option value="Other">Other</option></select><div id="transferCarOtherDiv" class="other-input"><input type="text" id="transferCarOther" placeholder="Car type"></div></div>
+                <div><label>Flight Number</label><input id="transferFlight" placeholder="e.g., NE200"></div>
+                <div><label>Pick-up Time</label><input type="text" id="transferPickupTime" class="timepicker"></div>
+                <div><label>Pick-up From</label><select id="transferPickupFrom"><option value="Cairo A/P Terminal 1">Cairo A/P Terminal 1</option><option value="Cairo A/P Terminal 2">Cairo A/P Terminal 2</option><option value="Cairo A/P Terminal 3">Cairo A/P Terminal 3</option><option value="Hall 1">Hall 1</option><option value="Hall 2">Hall 2</option><option value="Hall 3">Hall 3</option><option value="Hall 4">Hall 4</option><option value="Other">Other</option></select><div id="transferPickupOtherDiv" class="other-input"><input type="text" id="transferPickupOther" placeholder="Location"></div></div>
+                <div><label>Drop Off</label><select id="transferDropOff"><option value="Cairo Airport">Cairo Airport</option><option value="City Center">City Center</option><option value="Hotel">Hotel</option><option value="Other">Other</option></select><div id="transferDropOffOtherDiv" class="other-input"><input type="text" id="transferDropOffOther" placeholder="Address"></div></div>
+            </div>
+            <div class="preview-box" id="transferPreview"></div>
+            <div><button id="transferCopyTextBtn" class="btn-secondary">📋 Copy Request</button><button id="transferCopyFullBtn" class="btn-secondary">📧 Copy Full Email</button><button id="transferEmailBtn" class="btn-primary">✉️ Open Email</button></div>
+            <div id="transferToastMsg" style="margin-top:0.5rem; font-size:0.7rem;"></div>
+            <div id="transferAdminPanel" style="display:none; margin-top:1rem;"><h4>🚌 Transfer Providers Management</h4><div class="form-row"><div style="flex:1"><input type="text" id="newTransferName" placeholder="Provider Name"></div><div style="flex:1"><input type="email" id="newTransferEmail" placeholder="provider@example.com"></div><div><button class="btn-primary" id="addTransferProviderBtn">Add Provider</button></div></div><div id="transferProviderList"></div></div><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        <!-- HOTAC Page -->
+        <div id="hotac" class="page glass-card"><div style="display: flex; justify-content: space-between;"><h2>🏨 HOTAC – Crew Accommodation Request</h2><div class="settings-icon" id="hotacSettingsIcon">⚙️</div></div>
+            <div class="form-grid"><div><label>Select Hotel</label><select id="hotac_hotelSelect"><option value="custom">-- Custom / No hotel --</option></select></div><div id="hotac_customEmailDiv"><label>Recipient Email (To)</label><input type="email" id="hotac_customEmail" placeholder="hotel@example.com"></div>
+                <div><label>Number of rooms</label><select id="hotac_roomsSelect"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="other">Other</option></select><div id="hotac_roomsOtherDiv" class="other-input"><input type="text" id="hotac_roomsOther" value="60 or more"></div></div>
+                <div><label>Types of rooms</label><select id="hotac_roomTypeSelect"><option value="TBA on Check-in" selected>TBA on Check-in</option><option value="Single">Single</option><option value="Double">Double</option><option value="Triple">Triple</option><option value="Quad room">Quad room</option><option value="other">Other</option></select><div id="hotac_roomTypeOtherDiv" class="other-input"><input type="text" id="hotac_roomTypeOther"></div></div>
+                <div><label>Accommodation Basis</label><select id="hotac_basis"><option value="All Inclusive" selected>All Inclusive</option><option value="Half Board">Half Board</option><option value="Bed & Breakfast">Bed & Breakfast</option><option value="Room Only">Room Only</option><option value="other">Other</option></select><div id="hotac_basisOtherDiv" class="other-input"><input type="text" id="hotac_basisOther"></div></div>
+                <div><label>Payment Condition</label><input id="hotac_payment" value="Link Account"></div>
+                <div><label>Check In Date</label><input type="text" id="hotac_checkin" class="hotac-datepicker" value="25/05/2025"></div>
+                <div><label>Check Out Date</label><input type="text" id="hotac_checkout" class="hotac-datepicker" value="26/05/2025"></div>
+                <div style="grid-column:1/-1"><label>Comment</label><textarea id="hotac_comment" rows="2"></textarea></div>
+            </div>
+            <div class="preview-box" id="hotac_preview"></div>
+            <div><button id="hotac_copyTextBtn" class="btn-secondary">📋 Copy Request</button><button id="hotac_copyFullBtn" class="btn-secondary">📧 Copy Full Email</button><button id="hotac_emailBtn" class="btn-primary">✉️ Open Email</button></div>
+            <div id="hotac_toastMsg" style="margin-top:0.5rem; font-size:0.7rem;"></div><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        <!-- Local Log -->
+        <div id="history" class="page glass-card"><h2>Local Log (Saved Flights)</h2><input type="text" id="historyFilter" placeholder="Search..." onkeyup="filterHistory()" style="margin-bottom:0.8rem;"><div style="overflow-x:auto;"><table id="historyTable"><thead><th>Date</th><th>Flight</th><th>Reg</th><th>Type</th><th>Status</th><th>User</th><th>Actions</th></thead><tbody id="historyBody"></tbody></table></div><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        <!-- Tools -->
+        <div id="tools" class="page glass-card"><h2>Tools</h2><button class="btn-secondary" onclick="startTimer()">Start Timer</button> <span id="timerDisplay">00:00:00</span> <button class="btn-secondary" onclick="stopTimer()">Stop</button><br><input type="number" id="fuelQtyTool" placeholder="Fuel (L)"> <button class="btn-primary" onclick="addFuel()">Record</button><ul id="fuelList"></ul><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+        <!-- Settings -->
+        <div id="settings" class="page glass-card"><h2>Settings</h2><div class="theme-selector"><div class="theme-btn" onclick="setTheme('dark')">🌙 Dark</div><div class="theme-btn" onclick="setTheme('light')">☀️ Light</div><div class="theme-btn" onclick="setTheme('midnight')">🌃 Midnight</div><div class="theme-btn" onclick="setTheme('glass')">🔮 Glass</div><div class="theme-btn" onclick="setTheme('deepblue')">💙 Deep Blue</div></div>
+            <div id="adminBannerPanel" style="display:none;"><h3>Banners (Admin)</h3><div><label>Top Banner</label><input type="file" id="topBannerUpload" accept="image/*"><div id="topBannerPreview"></div><button class="btn-secondary" id="clearTopBannerBtn">Clear</button></div><div><label>Bottom Banner</label><input type="file" id="bottomBannerUpload" accept="image/*"><div id="bottomBannerPreview"></div><button class="btn-secondary" id="clearBottomBannerBtn">Clear</button></div></div>
+            <div id="adminPanel" style="display:none;"><h3>User Management</h3><input id="newUser" placeholder="Username"><input id="newPass" type="password" placeholder="Password"><button class="btn-primary" onclick="createUser()">Create/Update</button><div id="userList"></div></div>
+            <div id="emailAdminPanel" style="display:none;"><h3>Email Recipients</h3><div class="form-row"><div style="flex:1"><input type="email" id="newEmail" placeholder="new@example.com"></div><button class="btn-primary" id="addEmailBtn">Add</button></div><div id="emailList"></div></div><div class="powered">⚡ powered by Mohamed Gohbish</div></div>
+    </div>
+</div>
+<!-- HOTAC Admin Modal -->
+<div id="hotac_adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(16px); justify-content:center; align-items:center; z-index:1200;"><div style="background:var(--card); border-radius:2rem; padding:1.5rem; max-width:500px; width:90%;"><h3>⚙️ HOTAC Admin</h3><div><label>To Emails (comma)</label><input type="text" id="hotac_adminToEmails"></div><div><label>CC</label><input type="text" id="hotac_adminCC"></div><div><label>BCC</label><input type="text" id="hotac_adminBCC"></div><hr><h4>Hotels</h4><div id="hotac_hotelsListContainer"></div><div><input type="text" id="hotac_newHotelName" placeholder="Hotel name"><input type="email" id="hotac_newHotelEmail" placeholder="Email"><button id="hotac_addHotelBtn" class="btn-primary">Add</button></div><button id="hotac_closeModalBtn" class="btn-secondary" style="margin-top:1rem;">Close & Save</button></div></div>
+<!-- Transfer Admin Modal -->
+<div id="transfer_adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); backdrop-filter:blur(16px); justify-content:center; align-items:center; z-index:1200;"><div style="background:var(--card); border-radius:2rem; padding:1.5rem; max-width:500px; width:90%;"><h3>⚙️ Transfer Admin</h3><div><label>Default To Emails (comma)</label><input type="text" id="transfer_adminToEmails"></div><div><label>CC</label><input type="text" id="transfer_adminCC"></div><div><label>BCC</label><input type="text" id="transfer_adminBCC"></div><hr><h4>Transfer Providers</h4><div id="transfer_providersListContainer"></div><div><input type="text" id="transfer_newProviderName" placeholder="Provider name"><input type="email" id="transfer_newProviderEmail" placeholder="Email"><button id="transfer_addProviderBtn" class="btn-primary">Add</button></div><button id="transfer_closeModalBtn" class="btn-secondary">Close & Save</button></div></div>
+
+<script>
+// ========== Helper ==========
+function escapeHtml(s) { if (!s) return ''; return s.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+function showToast(msg) { let t=document.createElement('div'); t.className='toast'; t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2800); }
+
+// ========== Data (Local) ==========
+let currentUser="", currentUserRole="user", currentLang='en';
+let activeFlight={flight:"",reg:"",type:"",airline:"",arrTime:"",depTime:""};
+let attachments={}, editingDocId=null, allFlightsData=[], timerInterval=null, timerSeconds=0;
+let storedTopBannerURL=null, storedBottomBannerURL=null, nmaProcessedData=[];
+let generatedPDFBlob=null, lastPDFFileName="";
+let fuelProviders=[], transferProviders=[], localFlights=[];
+let transferAdminEmails = { to: "", cc: "", bcc: "" };
+
+function loadLocalData(){
+    fuelProviders = JSON.parse(localStorage.getItem('fuelProviders')||'[]');
+    transferProviders = JSON.parse(localStorage.getItem('transferProviders')||'[]');
+    localFlights = JSON.parse(localStorage.getItem('localFlightsLog')||'[]');
+    transferAdminEmails = JSON.parse(localStorage.getItem('transferAdminEmails')||'{"to":"","cc":"","bcc":""}');
+    if(!localStorage.getItem('localUsers')) localStorage.setItem('localUsers',JSON.stringify({admin:"zas123"}));
+    if(!localStorage.getItem('emailRecipients')) localStorage.setItem('emailRecipients','[]');
+}
+function saveProviders(){ localStorage.setItem('fuelProviders',JSON.stringify(fuelProviders)); renderProviderList(); updateProviderSelect(); }
+function saveTransferProviders(){ localStorage.setItem('transferProviders',JSON.stringify(transferProviders)); renderTransferProviderList(); updateTransferProviderSelect(); }
+function saveTransferAdminEmails(){ localStorage.setItem('transferAdminEmails',JSON.stringify(transferAdminEmails)); }
+function saveFlightToLocal(fd){ localFlights.unshift(fd); if(localFlights.length>100) localFlights.pop(); localStorage.setItem('localFlightsLog',JSON.stringify(localFlights)); loadHistory(); }
+
+// ========== Checklist ==========
+const allItems = ["Fuel","Catering","Transfer","FPL Check","HOTAC","VIP Lounge","Visa","Explosive Trace Detection","Disinfection Spray Cans","Operation Hall Name","GSC","ZAS Involvement","POCs","Weather Folder","GDs / PNLs","Pax In & Pax Out","MIA","G.I.S","National Security","Ports Security","Immigration","Operations Sector","Russian Committee"];
+function cleanId(s){ return s.replace(/[^a-z0-9]/gi,'').toLowerCase(); }
+function buildChecklist(){
+    const container=document.getElementById('checklistContainer'); if(!container) return;
+    container.innerHTML='';
+    const groups={"Flight Safety":["Fuel","FPL Check","Weather Folder","GDs / PNLs"],"Logistics":["Catering","Transfer","HOTAC","VIP Lounge","Disinfection Spray Cans","Operation Hall Name"],"Security":["Explosive Trace Detection","National Security","Ports Security","Immigration","Russian Committee","ZAS Involvement"],"Administration":["Visa","GSC","POCs","Pax In & Pax Out","MIA","G.I.S","Operations Sector"]};
+    for(let [cat,items] of Object.entries(groups)){
+        let catDiv=document.createElement('div'); catDiv.style.gridColumn="1/-1"; catDiv.style.marginTop="8px"; catDiv.style.fontWeight="bold";
+        catDiv.innerHTML=`<i class="fas fa-folder-open"></i> ${cat}`; container.appendChild(catDiv);
+        items.forEach(name=>{
+            const id=cleanId(name);
+            const card=document.createElement('div'); card.className="item-card"; card.id=`card_${id}`;
+            card.innerHTML=`<label style="min-width:90px;">${name}</label><select id="s_${id}" onchange="updateItemStatus('${id}')"><option value="Pending">Pending</option><option value="Done">Done</option></select><input id="n_${id}" class="item-note" placeholder="Notes" style="flex:1;"><button class="btn-secondary" style="padding:2px 5px;" onclick="openAttachModal('${id}','${name}')"><i class="fas fa-paperclip"></i></button>`;
+            container.appendChild(card);
+            let attachDiv=document.createElement('div'); attachDiv.id=`attachList_${id}`; attachDiv.className="attach-list"; container.appendChild(attachDiv);
+        });
+    }
+    loadLocalDraft(); updateProgress();
+}
+function updateItemStatus(id){ let sel=document.getElementById(`s_${id}`); if(sel){ document.getElementById(`card_${id}`).className=`item-card ${sel.value==='Done'?'status-done':''}`; updateProgress(); saveLocalDraft(); } }
+let currentAttachId=null;
+function openAttachModal(id,name){
+    if(document.getElementById('attachModal')) closeModal();
+    currentAttachId=id;
+    let files=attachments[id]||[];
+    let listHtml='';
+    for(let i=0;i<files.length;i++){
+        let f=files[i];
+        listHtml+=`<div class="file-item"><span>📄 ${f.name}</span><div>${f.dataURL?`<a href="${f.dataURL}" download="${f.name}">Download</a>`:''}<button class="remove-attach-btn" data-idx="${i}" style="background:#e11d48;border:none;border-radius:1rem;padding:2px 6px;">Delete</button></div></div>`;
+    }
+    let modalHtml=`<div id="attachModal" class="modal"><div class="modal-content"><h3>📎 Attachments: ${name}</h3><input type="file" id="attachInput" multiple><button class="btn-primary" id="uploadAttachBtn">Upload</button><div id="attachListModal">${listHtml||'<p>No attachments</p>'}</div><button class="btn-secondary" id="closeModalBtn">Close</button></div></div>`;
+    document.body.insertAdjacentHTML('beforeend',modalHtml);
+    document.getElementById('uploadAttachBtn').onclick=()=>uploadAttach();
+    document.getElementById('closeModalBtn').onclick=()=>closeModal();
+    document.querySelectorAll('.remove-attach-btn').forEach(btn=>{ btn.onclick=async()=>{ let idx=parseInt(btn.getAttribute('data-idx')); await removeAttach(currentAttachId,idx); }; });
+}
+async function uploadAttach(){
+    let input=document.getElementById('attachInput');
+    if(!input.files.length) return;
+    let files=Array.from(input.files);
+    let itemId=currentAttachId;
+    if(!attachments[itemId]) attachments[itemId]=[];
+    for(let file of files){
+        let dataURL=await new Promise(r=>{ let fr=new FileReader(); fr.onload=e=>r(e.target.result); fr.readAsDataURL(file); });
+        attachments[itemId].push({name:file.name,dataURL});
+    }
+    saveLocalDraft(); refreshAttachUI(); closeModal();
+    openAttachModal(itemId,document.querySelector(`label[for="s_${itemId}"]`)?.innerText||'');
+    showToast(`Uploaded ${files.length} file(s)`);
+}
+async function removeAttach(itemId,idx){
+    if(!confirm('Delete?')) return;
+    attachments[itemId].splice(idx,1);
+    if(attachments[itemId].length===0) delete attachments[itemId];
+    saveLocalDraft(); refreshAttachUI(); closeModal();
+    openAttachModal(itemId,document.querySelector(`label[for="s_${itemId}"]`)?.innerText||'');
+}
+function closeModal(){ let m=document.getElementById('attachModal'); if(m) m.remove(); }
+function saveLocalDraft(){
+    if(!activeFlight.flight) return;
+    let draft={flight:activeFlight, items:{}};
+    for(let n of allItems){ let id=cleanId(n); draft.items[n]={status:document.getElementById(`s_${id}`)?.value||"Pending", note:document.getElementById(`n_${id}`)?.value||""}; }
+    let attachCopy={};
+    for(let id in attachments) attachCopy[id]=attachments[id].map(f=>({name:f.name,dataURL:f.dataURL}));
+    draft.attachments=attachCopy;
+    localStorage.setItem(`draft_${activeFlight.flight}`,JSON.stringify(draft));
+}
+function loadLocalDraft(){
+    let saved=localStorage.getItem(`draft_${activeFlight.flight}`);
+    if(saved){
+        let data=JSON.parse(saved);
+        if(data.flight) activeFlight=data.flight;
+        attachments={};
+        if(data.attachments) for(let id in data.attachments) attachments[id]=data.attachments[id];
+        for(let n of allItems){ let id=cleanId(n); if(data.items&&data.items[n]){ let sel=document.getElementById(`s_${id}`); if(sel) sel.value=data.items[n].status; let note=document.getElementById(`n_${id}`); if(note) note.value=data.items[n].note; updateItemStatus(id); } }
+        refreshAttachUI();
+    }else attachments={};
+}
+async function refreshAttachUI(){
+    for(let n of allItems){
+        let id=cleanId(n);
+        let container=document.getElementById(`attachList_${id}`);
+        if(!container) continue;
+        let files=attachments[id]||[];
+        if(files.length===0){ container.innerHTML=''; continue; }
+        let html='';
+        for(let f of files) html+=`<a href="${f.dataURL}" download="${f.name}" style="margin-right:6px;">📎 ${f.name}</a>`;
+        container.innerHTML=html;
+    }
+}
+function parseFlights(){
+    let text=document.getElementById('rawInput').value.toUpperCase();
+    let flights=[];
+    text.split('\n').forEach(line=>{
+        if(line.trim().length<5) return;
+        let flight=(line.match(/[A-Z0-9]{2,4}\s?\d{2,5}/)||["UNK"])[0];
+        let reg=(line.match(/[A-Z0-9]{2,5}-[A-Z0-9]{2,5}/)||["TBA"])[0];
+        let type=line.includes("TA")?"TA":(line.includes("AH")?"AH":"DH");
+        let times=line.match(/\b\d{2}:\d{2}\b/g)||[];
+        let arr="",dep="";
+        if(times.length>=2){ dep=times[0]; arr=times[1]; }
+        else if(times.length===1){ if(type==="AH") arr=times[0]; else dep=times[0]; }
+        flights.push({flight,reg,type,arr,dep});
+    });
+    let tbody=document.getElementById('flightsBody');
+    tbody.innerHTML='';
+    flights.forEach(f=>{ tbody.innerHTML+=`<tr><td>${f.flight}</td><td>${f.reg}</td><td>${f.type}</td><td>${f.arr||'--'}</td><td>${f.dep||'--'}</td><td><button class="btn-secondary" onclick="selectFlight('${f.flight}','${f.reg}','${f.type}','${f.arr}','${f.dep}')">Analyze</button></td></tr>`; });
+    document.getElementById('flightList').style.display='block';
+    allFlightsData=flights;
+    displayScheduleTable(flights);
+}
+function selectFlight(flt,reg,type,arr,dep){
+    activeFlight={flight:flt,reg,type,airline:"NMA",arrTime:arr,depTime:dep};
+    editingDocId=null;
+    document.getElementById('checklistArea').style.display='block';
+    document.getElementById('activeFlightTitle').innerHTML=`✈️ ${flt} (${reg}) | ${type} | Arr ${arr} Dep ${dep}`;
+    buildChecklist();
+}
+function resetManualChecklist(){
+    activeFlight={flight:"MANUAL_"+Date.now(),reg:"N/A",type:"---",airline:"CUSTOM",arrTime:"",depTime:""};
+    editingDocId=null; attachments={};
+    document.getElementById('checklistArea').style.display='block';
+    document.getElementById('activeFlightTitle').innerHTML="Manual Checklist";
+    buildChecklist();
+}
+function clearChecklist(){ document.getElementById('checklistArea').style.display='none'; editingDocId=null; attachments={}; activeFlight={flight:"",reg:"",type:"",airline:"",arrTime:"",depTime:""}; }
+function exportChecklistExcel(){ if(!activeFlight.flight){ showToast("No active flight"); return; } let rows=[["Flight",activeFlight.flight],["Reg",activeFlight.reg],["Type",activeFlight.type],["Arrival",activeFlight.arrTime],["Departure",activeFlight.depTime],[],["Checklist Item","Status","Notes","Attachments"]]; for(let n of allItems){ let id=cleanId(n); rows.push([n, document.getElementById(`s_${id}`)?.value, document.getElementById(`n_${id}`)?.value, (attachments[id]||[]).map(a=>a.name).join("; ")]); } let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Checklist"); XLSX.writeFile(wb,`Checklist_${activeFlight.flight}.xlsx`); showToast("Exported"); }
+function saveLocalFlight(){
+    if(!activeFlight.flight) activeFlight.flight="MANUAL_"+Date.now();
+    let itemsData={};
+    for(let n of allItems){ let id=cleanId(n); itemsData[n]={status:document.getElementById(`s_${id}`)?.value||"Pending", note:document.getElementById(`n_${id}`)?.value||"", attachments:attachments[id]||[]}; }
+    let allDone=Object.values(itemsData).every(i=>i.status==="Done");
+    let flightData={flight:activeFlight.flight, reg:activeFlight.reg, type:activeFlight.type, airline:activeFlight.airline, arrTime:activeFlight.arrTime, depTime:activeFlight.depTime, items:itemsData, allDone, user:currentUser, timestamp:new Date().toLocaleString()};
+    saveFlightToLocal(flightData);
+    showToast("✅ Saved locally");
+    clearChecklist();
+}
+function displayScheduleTable(flights){ let html=`<table class="flight-schedule"><thead><th>Flight</th><th>Reg</th><th>Type</th><th>Arrival</th><th>Departure</th></thead><tbody>`; flights.forEach(f=>{ html+=`<tr><td>${f.flight||''}</td><td>${f.reg||''}</td><td>${f.type||''}</td><td>${f.arr||''}</td><td>${f.dep||''}</td></tr>`; }); html+=`</tbody></table>`; document.getElementById('scheduleTableContainer').innerHTML=html; }
+function updateScheduleFromText(){ let text=document.getElementById('scheduleInput').value; let flights=[]; text.split('\n').forEach(line=>{ let parts=line.split(/\t|,|\|/); if(parts.length>=5) flights.push({flight:parts[2]?.trim(), reg:parts[3]?.trim(), type:parts[8]?.trim(), arr:parts[5]?.trim(), dep:parts[4]?.trim()}); }); if(flights.length) displayScheduleTable(flights); else showToast("No valid data"); }
+function exportScheduleExcel(){ let rows=[["Flight","Reg","Type","Arrival","Departure"]]; allFlightsData.forEach(f=>rows.push([f.flight,f.reg,f.type,f.arr,f.dep])); if(rows.length===1){ showToast("No data"); return; } let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"FlightSchedule"); XLSX.writeFile(wb,"Flight_Schedule.xlsx"); showToast("Exported"); }
+
+// ========== NMA & CCO Hub Logic (Combined & Enhanced) ==========
+let globalWorkbook = null;
+let currentProcessedRows = [];
+
+function formatTimeNMA(val){ 
+    if(!val || val === "nan") return ""; 
+    if(typeof val === 'number'){ 
+        let d = XLSX.SSF.parse_date_code(val); 
+        return `${String(d.H).padStart(2,'0')}:${String(d.M).padStart(2,'0')}`; 
+    } 
+    let str = String(val).trim(); 
+    if(str.includes(":")){ 
+        let p = str.split(":"); 
+        let h = parseInt(p[0]), m = parseInt(p[1]); 
+        if(!isNaN(h) && !isNaN(m)) return `${String(h).padStart(2,'0')}:${String(h).padStart(2,'0')}`; 
+    } 
+    return str; 
+}
+function parseNMADate(str){ 
+    if(!str) return new Date(0); 
+    let parts = str.split(' '); 
+    if(parts.length < 3) return new Date(0); 
+    let day = parseInt(parts[0]); 
+    let monthMap = {Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11}; 
+    let month = monthMap[parts[1]]; 
+    if(isNaN(day) || month === undefined) return new Date(0); 
+    let year = new Date().getFullYear(); 
+    let dateObj = new Date(year, month, day); 
+    if(dateObj > new Date() && month < new Date().getMonth()) year++; 
+    else if(dateObj < new Date() && month > new Date().getMonth()) year--; 
+    return new Date(year, month, day); 
+}
+function getTimeDiffMinutesNMA(arr, dep){ 
+    if(!arr || !dep) return 9999; 
+    let arrM = parseInt(arr.split(':')[0]) * 60 + parseInt(arr.split(':')[1]); 
+    let depM = parseInt(dep.split(':')[0]) * 60 + parseInt(dep.split(':')[1]); 
+    if(isNaN(arrM) || isNaN(depM)) return 9999; 
+    let diff = depM - arrM; 
+    if(diff < 0) diff += 1440; 
+    return diff; 
+}
+function calcGroundTime(arr, dep){ 
+    let mins = getTimeDiffMinutesNMA(arr, dep); 
+    if(mins === 9999) return "0:00:00"; 
+    return `${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}:00`; 
+}
+
+function processNMAExcel(workbook){
+    let sheet = workbook.Sheets[workbook.SheetNames[0]];
+    let rows = XLSX.utils.sheet_to_json(sheet, {header:1, defval:""});
+    if(rows.length < 3) return [];
+    let row1 = rows[1] || [];
+    let aircraftInfo = [];
+    for(let i = 0; i < row1.length; i++){ 
+        let v = String(row1[i] || ""); 
+        if(v.includes("Seat:")){ 
+            let reg = v.split(" ")[0].trim(); 
+            aircraftInfo.push({col: i, reg}); 
+        } 
+    }
+    if(aircraftInfo.length === 0) return [];
+    let allFlights = [], currentDate = null;
+    for(let r = 2; r < rows.length; r++){
+        let row = rows[r]; if(!row) continue;
+        let first = String(row[0] || "").trim();
+        let monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        let dayNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+        if(monthNames.some(m => first.includes(m)) && dayNames.some(d => first.includes(d))) currentDate = first;
+        if(!currentDate) continue;
+        for(let ac of aircraftInfo){
+            let sc = ac.col;
+            let fNo = String(row[sc] || "").trim();
+            if(!fNo || fNo === "nan") continue;
+            let orig = String(row[sc+1] || "").trim();
+            let dest = String(row[sc+2] || "").trim();
+            let dep = formatTimeNMA(row[sc+3]);
+            let arr = formatTimeNMA(row[sc+4]);
+            let rem = String(row[sc+6] || "").trim();
+            
+            // Check for station relevance (CAI or SPX)
+            if(orig.includes("CAI") || dest.includes("CAI") || rem.includes("CAI") || 
+               orig.includes("SPX") || dest.includes("SPX") || rem.includes("SPX")){
+                let station = (orig.includes("SPX") || dest.includes("SPX") || rem.includes("SPX")) ? "SPX" : "CAI";
+                allFlights.push({date: currentDate, reg: ac.reg, flightNo: fNo, origin: orig, dest: dest, dep, arr, remark: rem === "nan" ? "" : rem, rowIdx: r, station});
+            }
+        }
+    }
+    if(allFlights.length === 0) return [];
+    let dates = [...new Set(allFlights.map(f => f.date))];
+    let final = [];
+    for(let d of dates){
+        let dayFlights = allFlights.filter(f => f.date === d);
+        let regs = [...new Set(dayFlights.map(f => f.reg))];
+        for(let r of regs){
+            let regFlights = dayFlights.filter(f => f.reg === r).sort((a,b) => a.rowIdx - b.rowIdx);
+            let i = 0;
+            while(i < regFlights.length){
+                let f = regFlights[i];
+                let combined = false;
+                let station = f.station;
+                if((f.dest.includes("CAI") || f.dest.includes("SPX")) && i + 1 < regFlights.length){
+                    let f2 = regFlights[i+1];
+                    if(f2.origin.includes("CAI") || f2.origin.includes("SPX")){
+                        let wait = getTimeDiffMinutesNMA(f.arr, f2.dep);
+                        if(wait <= 150){
+                            final.push({
+                                Date: d,
+                                FlightNo: `${f.flightNo}/${f2.flightNo}`,
+                                Reg: r,
+                                ARR: f.arr,
+                                DEP: f2.dep,
+                                GroundTime: calcGroundTime(f.arr, f2.dep),
+                                Route: `${f.origin}/${station}/${f2.dest}`,
+                                Hndlng: "TA",
+                                Remarks: (f.remark + " " + f2.remark).replace(/nan/gi, "").trim(),
+                                Station: station
+                            });
+                            combined = true; i += 2;
+                        }
+                    }
+                }
+                if(!combined){
+                    if(f.dest.includes("CAI") || f.dest.includes("SPX")) {
+                        final.push({
+                            Date: d,
+                            FlightNo: f.flightNo,
+                            Reg: r,
+                            ARR: f.arr,
+                            DEP: "",
+                            GroundTime: "0:00:00",
+                            Route: `${f.origin}/${station}`,
+                            Hndlng: "AH",
+                            Remarks: f.remark.replace(/nan/gi, "").trim(),
+                            Station: station
+                        });
+                    } else {
+                        final.push({
+                            Date: d,
+                            FlightNo: f.flightNo,
+                            Reg: r,
+                            ARR: "",
+                            DEP: f.dep,
+                            GroundTime: "0:00:00",
+                            Route: `${station}/${f.dest}`,
+                            Hndlng: "DH",
+                            Remarks: f.remark.replace(/nan/gi, "").trim(),
+                            Station: station
+                        });
+                    }
+                    i++;
+                }
+            }
+        }
+    }
+    final.sort((a,b)=>{ 
+        let da = parseNMADate(a.Date), db = parseNMADate(b.Date); 
+        if(da.getTime() !== db.getTime()) return da - db; 
+        let ta = a.DEP || a.ARR || "00:00", tb = b.DEP || b.ARR || "00:00"; 
+        return ta.localeCompare(tb); 
+    });
+    return final;
+}
+
+function renderNMAHub(data){ 
+    let tbody = document.getElementById('nmaTableBody');
+    let tbl = document.getElementById('nmaTableContainer');
+    let stat = document.getElementById('nmaStatsBar');
+    let empty = document.getElementById('nmaEmptyState');
+    let cnt = document.getElementById('nmaRecordCount');
+    let ccoControls = document.getElementById('ccoControlsBar');
+    let ccoTblContainer = document.getElementById('ccoTableContainer');
+    
+    if(!data || !data.length){ 
+        tbl.style.display = 'none'; 
+        stat.style.display = 'none'; 
+        ccoControls.style.display = 'none';
+        ccoTblContainer.style.display = 'none';
+        empty.style.display = 'block'; 
+        return; 
+    } 
+    empty.style.display = 'none'; 
+    tbl.style.display = 'block'; 
+    stat.style.display = 'flex'; 
+    ccoControls.style.display = 'flex';
+    ccoTblContainer.style.display = 'block';
+    cnt.textContent = data.length + ' Flights'; 
+    
+    // Render standard ops table
+    let html = ''; 
+    data.forEach((r,i)=>{ 
+        html += `<tr><td>${i+1}</td><td>${r.Date||''}</td><td>${r.FlightNo||''}</td><td>${r.Reg||''}</td><td>${r.ARR||''}</td><td>${r.DEP||''}</td><td>${r.GroundTime||''}</td><td>${r.Route||''}</td><td>${r.Hndlng||''}</td><td>${r.Remarks||''}</td></tr>`; 
+    }); 
+    tbody.innerHTML = html;
+    
+    // Render CCO table view based on filter
+    renderCCOView();
+}
+
+function renderCCOView(){
+    let stationFilter = document.getElementById('stationSelect').value;
+    let filteredData = currentProcessedRows;
+    if(stationFilter !== 'ALL'){
+        filteredData = currentProcessedRows.filter(r => r.Station === stationFilter);
+    }
+    
+    document.getElementById('ccoFlightCountBadge').textContent = `Showing: ${filteredData.length} flights`;
+    
+    let ccoTable = document.getElementById('ccoTable');
+    let dates = [...new Set(filteredData.map(r => r.Date))];
+    let tableHTML = '';
+    
+    let totalGlobalCount = filteredData.length;
+    let serialCounter = 1;
+    
+    dates.forEach(date => {
+        let dayRows = filteredData.filter(r => r.Date === date);
+        
+        tableHTML += `<tr><td colspan="15" class="header-title">DATE: ${date}</td></tr>`;
+        tableHTML += `<tr><td colspan="15" class="sub-header">TOTAL FLIGHTS: ${dayRows.length}</td></tr>`;
+        tableHTML += `<tr class="col-header">
+            <th>NO</th>
+            <th>CARRIER</th>
+            <th>FLIGHT NO</th>
+            <th>REG</th>
+            <th>A/C TYPE</th>
+            <th>ARR TIME</th>
+            <th>DEP TIME</th>
+            <th>ROUTE</th>
+            <th>PURPOSE / REMARKS</th>
+            <th>HANDLING</th>
+            <th>HOTAC</th>
+            <th>TRANSPORTATION</th>
+            <th>FUEL</th>
+            <th>CATERING</th>
+            <th>OPS REMARKS</th>
+        </tr>`;
+        
+        dayRows.forEach(row => {
+            let isRemarkHighlight = row.Remarks && row.Remarks.trim() !== "";
+            let remarkClass = isRemarkHighlight ? "remark-highlight" : "";
+            
+            tableHTML += `<tr>
+                <td>${serialCounter++}</td>
+                <td>NMA</td>
+                <td>${row.FlightNo}</td>
+                <td><b>${row.Reg}</b></td>
+                <td>-</td>
+                <td>${row.ARR || '-'}</td>
+                <td>${row.DEP || '-'}</td>
+                <td>${row.Route}</td>
+                <td class="${remarkClass}">${row.Remarks || '-'}</td>
+                <td>${row.Hndlng}</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+            </tr>`;
+        });
+    });
+    
+    ccoTable.innerHTML = tableHTML;
+}
+
+function handleNMAFile(file){ 
+    let reader = new FileReader(); 
+    reader.onload = e => { 
+        try{ 
+            globalWorkbook = XLSX.read(new Uint8Array(e.target.result), {type:'array'}); 
+            currentProcessedRows = processNMAExcel(globalWorkbook); 
+            renderNMAHub(currentProcessedRows); 
+            if(currentProcessedRows.length) showToast(`✅ ${currentProcessedRows.length} flights processed successfully`); 
+            else showToast("No valid station flights found"); 
+        }catch(err){ 
+            console.error(err);
+            showToast("Error processing Excel file"); 
+        } 
+    }; 
+    reader.readAsArrayBuffer(file); 
+}
+
+if(document.getElementById('nmaSelectBtn')){
+    document.getElementById('nmaSelectBtn').onclick = () => document.getElementById('nmaFileInput').click();
+    document.getElementById('nmaFileInput').onchange = e => { if(e.target.files[0]) handleNMAFile(e.target.files[0]); e.target.value=''; };
+    let dropZone = document.getElementById('nmaDropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', e => { dropZone.classList.remove('dragover'); });
+    dropZone.addEventListener('drop', e => { 
+        e.preventDefault(); 
+        dropZone.classList.remove('dragover');
+        let f = e.dataTransfer.files[0]; 
+        if(f && (f.name.endsWith('.xlsx') || f.name.endsWith('.xls'))) handleNMAFile(f); 
+        else showToast("Please drop a valid Excel file"); 
+    });
+    
+    document.getElementById('stationSelect').onchange = renderCCOView;
+    
+    document.getElementById('nmaDownloadBtn').onclick = () => { 
+        if(!currentProcessedRows.length){ showToast("No data to download"); return; } 
+        let headers = ["#","Date","Flight#","Reg","ARR","DEP","Ground Time","Route","Handling","Remarks"]; 
+        let rows = currentProcessedRows.map((r,i)=>[i+1,r.Date,r.FlightNo,r.Reg,r.ARR,r.DEP,r.GroundTime,r.Route,r.Hndlng,r.Remarks]); 
+        let ws = XLSX.utils.aoa_to_sheet([headers,...rows]); 
+        let wb = XLSX.utils.book_new(); 
+        XLSX.utils.book_append_sheet(wb, ws, "Master Schedule"); 
+        XLSX.writeFile(wb, `NMA_Master_Schedule_${new Date().toISOString().slice(0,10)}.xlsx`); 
+        showToast("Ops Excel Downloaded"); 
+    };
+
+    document.getElementById('downloadCcoBtn').onclick = () => {
+        let stationFilter = document.getElementById('stationSelect').value;
+        let filteredData = currentProcessedRows;
+        if(stationFilter !== 'ALL'){
+            filteredData = currentProcessedRows.filter(r => r.Station === stationFilter);
+        }
+        if(!filteredData.length){ showToast("No data for CCO export"); return; }
+        
+        let ccoRows = [
+            ["NMA MASTER CCO SCHEDULE HUB"],
+            [`Generated on: ${new Date().toLocaleString()}`, `Station: ${stationFilter}`],
+            [],
+            ["NO", "CARRIER", "FLIGHT NO", "REG", "A/C TYPE", "ARR TIME", "DEP TIME", "ROUTE", "PURPOSE / REMARKS", "HANDLING", "HOTAC", "TRANSPORTATION", "FUEL", "CATERING", "OPS REMARKS"]
+        ];
+        
+        let counter = 1;
+        filteredData.forEach(r => {
+            ccoRows.push([
+                counter++, "NMA", r.FlightNo, r.Reg, "-", r.ARR || "-", r.DEP || "-", r.Route, r.Remarks || "-", r.Hndlng, "-", "-", "-", "-", "-"
+            ]);
+        });
+        
+        let ws = XLSX.utils.aoa_to_sheet(ccoRows);
+        let wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "CCO View");
+        XLSX.writeFile(wb, `CCO_Hub_Schedule_${stationFilter}_${new Date().toISOString().slice(0,10)}.xlsx`);
+        showToast("CCO Excel Exported Successfully");
+    };
+
+    document.getElementById('printBtn').onclick = () => {
+        window.print();
+    };
+}
+
+// ========== VIP Letter with Banners ==========
+document.getElementById('generateWordBtn').addEventListener('click', async () => {
+    let flight=document.getElementById('vipFlight').value, reg=document.getElementById('vipReg').value, route=document.getElementById('vipRoute').value;
+    let aircraftSelect=document.getElementById('vipAircraftSelect');
+    let aircraft=aircraftSelect.value==='Other'?document.getElementById('vipAircraftOther').value:aircraftSelect.value;
+    let arrDate=document.getElementById('vipArrDate').value, arrTime=document.getElementById('vipArrTime').value, depDate=document.getElementById('vipDepDate').value, depTime=document.getElementById('vipDepTime').value;
+    let crew=document.getElementById('vipCrew').value, pax=document.getElementById('vipPax').value, clr=document.getElementById('vipClearance').value;
+    let delegation=document.getElementById('vipDelegation').value || "طائرة حكومية VIP";
+    let violation=document.getElementById('vipViolation').checked;
+    let topImgHtml='', bottomImgHtml='';
+    if(storedTopBannerURL) topImgHtml=`<div style="text-align:center; margin-bottom:15px;"><img src="${storedTopBannerURL}" style="max-width:100%; height:auto;"></div>`;
+    if(storedBottomBannerURL) bottomImgHtml=`<div style="text-align:center; margin-top:20px;"><img src="${storedBottomBannerURL}" style="max-width:100%; height:auto;"></div>`;
+    let content = `<html dir="rtl"><head><meta charset="UTF-8"><style>body{font-family:Arial; margin:2cm;}</style></head><body>${topImgHtml}<p>*نحيط علم سيادتكم بتشغيل طائرة حكومية VIP ${delegation} وبياناتها كالتالي.</p><p>رقم الرحلة: ${flight}</p><p>التسجيل: ${reg}</p><p>خط السير: ${route}</p><p>الطراز: ${aircraft}</p><p>الوصول: ${arrTime} ${arrDate}</p><p>المغادرة: ${depTime} ${depDate}</p><p>الطاقم: ${crew} | الركاب: ${pax}</p><p>رقم التصديق: ${clr}</p>${violation?'<p style="color:red">⚠️ إشارة فيول</p>':''}<p>وتفضلوا بقبول فائق الشكر.</p>${bottomImgHtml}</body></html>`;
+    saveAs(new Blob([content],{type:"application/msword"}), `VIP_Letter_${flight}.doc`);
+    showToast("Word with banners generated");
+});
+document.getElementById('vipAircraftSelect').addEventListener('change',function(){ document.getElementById('vipAircraftOtherDiv').style.display=this.value==='Other'?'block':'none'; });
+
+// ========== Fuel PDF ==========
+async function getImageDataURL(url){ if(!url) return null; return new Promise(res=>{ let img=new Image(); img.crossOrigin="Anonymous"; img.onload=()=>{ let c=document.createElement('canvas'); c.width=img.width; c.height=img.height; c.getContext('2d').drawImage(img,0,0); res(c.toDataURL('image/png')); }; img.onerror=()=>res(null); img.src=url; }); }
+async function generateFuelReleasePDF(){
+    let date=document.getElementById('fuelDate').value.trim();
+    let airportSel=document.getElementById('fuelAirportSelect');
+    let airport=airportSel.value==='Other'?document.getElementById('fuelAirportOther').value.trim():airportSel.value;
+    let operator=document.getElementById('fuelOperator').value.trim();
+    let acSel=document.getElementById('fuelAircraftSelect');
+    let aircraft=acSel.value==='Other'?document.getElementById('fuelAircraftOther').value.trim():acSel.value;
+    let reg=document.getElementById('fuelReg').value.trim();
+    let route=document.getElementById('fuelRoute').value.trim();
+    let violation=document.getElementById('fuelViolationFlag').checked;
+    if(!date||!airport||!operator||!aircraft||!reg||!route) return showToast("Fill all fields");
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF();
+    let y=12;
+    if(storedTopBannerURL){ let img=await getImageDataURL(storedTopBannerURL); if(img){ doc.addImage(img,'PNG',10,y,190,30); y+=35; } }
+    doc.setFontSize(14); doc.text("Fuel Release",14,y); y+=10;
+    doc.setFontSize(10); doc.text("Attention: Misr Petroleum",14,y); y+=12;
+    const tableData=[["Flight date:",date],["Airport:",airport],["Carrier/operator:",operator],["Aircraft type:",aircraft],["Registration:",reg],["Route:",route],["Quantity:","As per captain's request"],["Payment method:","Credit"]];
+    doc.autoTable({startY:y,body:tableData,theme:'plain',styles:{fontSize:9,cellPadding:3}});
+    y=doc.lastAutoTable.finalY+8;
+    doc.setFontSize(10); doc.text("Please invoice this fuel uplift to Link Aero Trading Agency as per the agreement.",14,y); y+=8;
+    if(violation){ doc.setTextColor(200,50,50); doc.text("⚠️ VIOLATION FLAG - This fuel release is under violation ⚠️",14,y); y+=8; doc.setTextColor(0,0,0); }
+    doc.text("Best Regards",14,y); y+=8;
+    doc.setFontSize(9); doc.text("Aviation supplies",30,y); doc.text("Nancy Nabil",30,y+6);
+    doc.text("Finance manager",doc.internal.pageSize.getWidth()-60,y,{align:'right'}); doc.text("Fares Abo Shady",doc.internal.pageSize.getWidth()-60,y+6,{align:'right'});
+    y+=28;
+    if(storedBottomBannerURL){ let img=await getImageDataURL(storedBottomBannerURL); if(img){ doc.addImage(img,'PNG',10,y,190,25); y+=30; } }
+    let blob=doc.output('blob');
+    generatedPDFBlob=blob;
+    lastPDFFileName=`Fuel_Release_${reg}_${date}.pdf`;
+    saveAs(blob,lastPDFFileName);
+    showToast("PDF with banners generated");
+    document.getElementById('openEmailDraftBtn').style.display='inline-block';
+}
+document.getElementById('generateFuelPdfBtn').addEventListener('click',generateFuelReleasePDF);
+document.getElementById('fuelAirportSelect').addEventListener('change',function(){ document.getElementById('fuelAirportOtherDiv').style.display=this.value==='Other'?'block':'none'; });
+document.getElementById('fuelAircraftSelect').addEventListener('change',function(){ document.getElementById('fuelAircraftOtherDiv').style.display=this.value==='Other'?'block':'none'; });
+document.getElementById('fuelProviderSelect').addEventListener('change',function(){ document.getElementById('fuelProviderCustomDiv').style.display=this.value==='custom'?'block':'none'; });
+async function openEmailDraftWithPDF(){
+    if(!generatedPDFBlob){ showToast("Generate PDF first"); return; }
+    let providerEmail="";
+    let sel=document.getElementById('fuelProviderSelect');
+    if(sel.value==='custom') providerEmail=document.getElementById('fuelProviderCustomEmail').value.trim();
+    else{ let idx=parseInt(sel.value); if(!isNaN(idx) && fuelProviders[idx]) providerEmail=fuelProviders[idx].email; }
+    if(!providerEmail){ showToast("No provider email"); return; }
+    let subject=`Fuel Release for ${lastPDFFileName.replace('.pdf','')}`;
+    let body=`Dear team,\n\nThe fuel release PDF (${lastPDFFileName}) has been generated.\nPlease find it attached (manually).\n\nBest regards.`;
+    saveAs(generatedPDFBlob,lastPDFFileName);
+    window.location.href=`mailto:${providerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    showToast("Email client opened. Attach PDF manually.");
+}
+document.getElementById('openEmailDraftBtn').addEventListener('click',openEmailDraftWithPDF);
+
+// ========== Fuel Providers Management ==========
+function renderProviderList(){
+    let container=document.getElementById('providerList'); if(!container) return;
+    if(fuelProviders.length===0){ container.innerHTML='<p>No providers</p>'; return; }
+    let html='<div><strong>Providers:</strong></div>';
+    fuelProviders.forEach((p,idx)=>{ html+=`<div class="provider-item">🔹 ${escapeHtml(p.name)} (${escapeHtml(p.email)}) <button class="delete-provider-btn" data-idx="${idx}" style="background:#e11d48;">Delete</button></div>`; });
+    container.innerHTML=html;
+    document.querySelectorAll('.delete-provider-btn').forEach(btn=>{ btn.onclick=()=>{ let i=parseInt(btn.getAttribute('data-idx')); fuelProviders.splice(i,1); saveProviders(); showToast("Deleted"); }; });
+}
+function updateProviderSelect(){
+    let sel=document.getElementById('fuelProviderSelect'); if(!sel) return;
+    sel.innerHTML='<option value="custom">-- Select Provider --</option><option value="custom">✏️ Custom</option>';
+    fuelProviders.forEach((p,idx)=>{ let opt=document.createElement('option'); opt.value=idx; opt.textContent=`${p.name} (${p.email})`; sel.appendChild(opt); });
+    document.getElementById('fuelProviderCustomDiv').style.display=sel.value==='custom'?'block':'none';
+}
+document.getElementById('addProviderBtn').addEventListener('click',()=>{
+    let name=document.getElementById('newProviderName').value.trim();
+    let email=document.getElementById('newProviderEmail').value.trim();
+    if(name&&email){ fuelProviders.push({name,email}); saveProviders(); document.getElementById('newProviderName').value=''; document.getElementById('newProviderEmail').value=''; showToast(`Provider ${name} added`); }
+    else showToast("Enter both");
+});
+
+// ========== TRANSFER MODULE ==========
+function generateTransferEmailText(){
+    let date = document.getElementById('transferDate').value;
+    let carType = document.getElementById('transferCarType').value;
+    if(carType === 'Other') carType = document.getElementById('transferCarOther').value;
+    let flight = document.getElementById('transferFlight').value;
+    let pickupTime = document.getElementById('transferPickupTime').value;
+    let pickupFrom = document.getElementById('transferPickupFrom').value;
+    if(pickupFrom === 'Other') pickupFrom = document.getElementById('transferPickupOther').value;
+    let dropOff = document.getElementById('transferDropOff').value;
+    if(dropOff === 'Other') dropOff = document.getElementById('transferDropOffOther').value;
+    return `Dear Colleagues,\n\nGreetings,\n\nWe kindly ask you to arrange the following transfer.\n\nDATE: ${date}\nCAR TYPE: ${carType}\nFLIGHT NUMBER: ${flight}\nPICK-UP TIME: ${pickupTime}\nPICK-UP FROM: ${pickupFrom}\nDROP OFF: ${dropOff}\n\nWe will be attentive to the driver details when available.\n\nWe are looking forward to hearing from you.`;
+}
+function getTransferRecipients(){
+    let to = [];
+    let sel = document.getElementById('transferProviderSelect');
+    if(sel.value !== 'custom'){
+        let idx = parseInt(sel.value);
+        if(!isNaN(idx) && transferProviders[idx]) to.push(transferProviders[idx].email);
+    } else {
+        let cust = document.getElementById('transferCustomEmail').value.trim();
+        if(cust) to.push(cust);
+    }
+    if(transferAdminEmails.to) transferAdminEmails.to.split(',').forEach(e=>{ let t=e.trim(); if(t) to.push(t); });
+    return to;
+}
+function getTransferFullData(){
+    return `To: ${getTransferRecipients().join(', ')}\nCC: ${transferAdminEmails.cc}\nBCC: ${transferAdminEmails.bcc}\nSubject: Transfer Request\n\n${generateTransferEmailText()}`;
+}
+function updateTransferPreview(){
+    document.getElementById('transferPreview').innerText = generateTransferEmailText();
+}
+function renderTransferProviderList(){
+    let cont = document.getElementById('transferProviderList');
+    if(!cont) return;
+    if(transferProviders.length===0){ cont.innerHTML='<p>No transfer providers</p>'; return; }
+    let html='<div><strong>Providers:</strong></div>';
+    transferProviders.forEach((p,idx)=>{
+        html+=`<div class="transfer-item">🔹 ${escapeHtml(p.name)} (${escapeHtml(p.email)}) <button class="delete-transfer-btn" data-idx="${idx}">Delete</button></div>`;
+    });
+    cont.innerHTML=html;
+    document.querySelectorAll('.delete-transfer-btn').forEach(btn=>{
+        btn.onclick=()=>{ let i=parseInt(btn.getAttribute('data-idx')); transferProviders.splice(i,1); saveTransferProviders(); updateTransferProviderSelect(); showToast("Deleted"); };
+    });
+}
+function updateTransferProviderSelect(){
+    let sel = document.getElementById('transferProviderSelect');
+    if(!sel) return;
+    sel.innerHTML = '<option value="custom">-- Select Provider --</option><option value="custom">✏️ Custom (enter email)</option>';
+    transferProviders.forEach((p,idx)=>{
+        let opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${p.name} (${p.email})`;
+        sel.appendChild(opt);
+    });
+    document.getElementById('transferCustomEmailDiv').style.display = sel.value === 'custom' ? 'block' : 'none';
+}
+document.getElementById('transferProviderSelect')?.addEventListener('change', function(){
+    document.getElementById('transferCustomEmailDiv').style.display = this.value === 'custom' ? 'block' : 'none';
+    updateTransferPreview();
+});
+document.getElementById('transferCarType')?.addEventListener('change', function(){
+    document.getElementById('transferCarOtherDiv').style.display = this.value === 'Other' ? 'block' : 'none';
+    updateTransferPreview();
+});
+document.getElementById('transferPickupFrom')?.addEventListener('change', function(){
+    document.getElementById('transferPickupOtherDiv').style.display = this.value === 'Other' ? 'block' : 'none';
+    updateTransferPreview();
+});
+document.getElementById('transferDropOff')?.addEventListener('change', function(){
+    document.getElementById('transferDropOffOtherDiv').style.display = this.value === 'Other' ? 'block' : 'none';
+    updateTransferPreview();
+});
+document.getElementById('transferDate')?.addEventListener('change', updateTransferPreview);
+document.getElementById('transferPickupTime')?.addEventListener('change', updateTransferPreview);
+document.getElementById('transferFlight')?.addEventListener('input', updateTransferPreview);
+document.getElementById('transferCarOther')?.addEventListener('input', updateTransferPreview);
+document.getElementById('transferPickupOther')?.addEventListener('input', updateTransferPreview);
+document.getElementById('transferDropOffOther')?.addEventListener('input', updateTransferPreview);
+document.getElementById('transferCustomEmail')?.addEventListener('input', updateTransferPreview);
+document.getElementById('transferCopyTextBtn')?.addEventListener('click', ()=>{
+    navigator.clipboard.writeText(generateTransferEmailText());
+    showToast("Transfer request copied");
+});
+document.getElementById('transferCopyFullBtn')?.addEventListener('click', ()=>{
+    navigator.clipboard.writeText(getTransferFullData());
+    showToast("Full email data copied");
+});
+document.getElementById('transferEmailBtn')?.addEventListener('click', ()=>{
+    let to = getTransferRecipients().join(',');
+    if(!to){ showToast("No recipient email"); return; }
+    let link = `mailto:${to}?subject=Transfer%20Request&body=${encodeURIComponent(generateTransferEmailText())}`;
+    if(transferAdminEmails.cc) link += `&cc=${transferAdminEmails.cc}`;
+    if(transferAdminEmails.bcc) link += `&bcc=${transferAdminEmails.bcc}`;
+    window.location.href = link;
+    showToast("Opening email client");
+});
+document.getElementById('addTransferProviderBtn')?.addEventListener('click', ()=>{
+    let name = document.getElementById('newTransferName').value.trim();
+    let email = document.getElementById('newTransferEmail').value.trim();
+    if(name && email){
+        transferProviders.push({name, email});
+        saveTransferProviders();
+        document.getElementById('newTransferName').value = '';
+        document.getElementById('newTransferEmail').value = '';
+        showToast(`Provider ${name} added`);
+    } else showToast("Enter name and email");
+});
+document.getElementById('transferSettingsIcon')?.addEventListener('click', ()=>{
+    if(prompt("Admin password:") === "admin123"){
+        let modal = document.getElementById('transfer_adminModal');
+        if(modal){
+            document.getElementById('transfer_adminToEmails').value = transferAdminEmails.to;
+            document.getElementById('transfer_adminCC').value = transferAdminEmails.cc;
+            document.getElementById('transfer_adminBCC').value = transferAdminEmails.bcc;
+            let cont = document.getElementById('transfer_providersListContainer');
+            if(cont){
+                cont.innerHTML = '';
+                transferProviders.forEach((p,idx)=>{
+                    let div = document.createElement('div');
+                    div.style.margin = '6px 0'; div.style.display='flex'; div.style.justifyContent='space-between';
+                    div.innerHTML = `<span>${escapeHtml(p.name)} (${escapeHtml(p.email)})</span><button class="delete-transfer-provider" data-idx="${idx}" style="background:#e11d48; border:none; border-radius:1rem; padding:2px 8px;">Delete</button>`;
+                    cont.appendChild(div);
+                });
+                document.querySelectorAll('.delete-transfer-provider').forEach(btn=>{
+                    btn.onclick = ()=>{
+                        let i = parseInt(btn.getAttribute('data-idx'));
+                        transferProviders.splice(i,1);
+                        saveTransferProviders();
+                        btn.parentElement.remove();
+                        updateTransferProviderSelect();
+                        showToast("Deleted");
+                    };
+                });
+            }
+            modal.style.display = 'flex';
+        }
+    } else alert("Wrong password");
+});
+document.getElementById('transfer_closeModalBtn')?.addEventListener('click', ()=>{
+    transferAdminEmails.to = document.getElementById('transfer_adminToEmails').value;
+    transferAdminEmails.cc = document.getElementById('transfer_adminCC').value;
+    transferAdminEmails.bcc = document.getElementById('transfer_adminBCC').value;
+    saveTransferAdminEmails();
+    document.getElementById('transfer_adminModal').style.display = 'none';
+    showToast("Transfer settings saved");
+});
+document.getElementById('transfer_addProviderBtn')?.addEventListener('click', ()=>{
+    let name = document.getElementById('transfer_newProviderName').value.trim();
+    let email = document.getElementById('transfer_newProviderEmail').value.trim();
+    if(name && email){
+        transferProviders.push({name, email});
+        saveTransferProviders();
+        document.getElementById('transfer_newProviderName').value = '';
+        document.getElementById('transfer_newProviderEmail').value = '';
+        let cont = document.getElementById('transfer_providersListContainer');
+        let idx = transferProviders.length-1;
+        let div = document.createElement('div');
+        div.style.margin='6px 0'; div.style.display='flex'; div.style.justifyContent='space-between';
+        div.innerHTML = `<span>${escapeHtml(name)} (${escapeHtml(email)})</span><button class="delete-transfer-provider" data-idx="${idx}" style="background:#e11d48; border:none; border-radius:1rem; padding:2px 8px;">Delete</button>`;
+        cont.appendChild(div);
+        div.querySelector('.delete-transfer-provider').onclick = ()=>{
+            transferProviders.splice(idx,1);
+            saveTransferProviders();
+            div.remove();
+            updateTransferProviderSelect();
+            showToast("Deleted");
+        };
+        updateTransferProviderSelect();
+        showToast(`Provider ${name} added`);
+    } else alert("Fill both");
+});
+
+// ========== HOTAC MODULE ==========
+let hotels=[], hotacAdminEmails={to:"ops@zas.com",cc:"",bcc:""};
+function loadHotacData(){
+    hotels = JSON.parse(localStorage.getItem('hotac_hotels')||'[{"name":"Cairo Marriott","email":"reservations@marriott.com"},{"name":"Sheraton Cairo","email":"sheraton@example.com"}]');
+    hotacAdminEmails = JSON.parse(localStorage.getItem('hotac_emails')||'{"to":"ops@zas.com","cc":"","bcc":""}');
+    updateHotelSelect(); renderHotelList(); document.getElementById('hotac_adminToEmails').value=hotacAdminEmails.to; document.getElementById('hotac_adminCC').value=hotacAdminEmails.cc; document.getElementById('hotac_adminBCC').value=hotacAdminEmails.bcc;
+}
+function saveHotacData(){ localStorage.setItem('hotac_hotels',JSON.stringify(hotels)); localStorage.setItem('hotac_emails',JSON.stringify(hotacAdminEmails)); }
+function updateHotelSelect(){ let sel=document.getElementById('hotac_hotelSelect'); if(!sel) return; sel.innerHTML='<option value="custom">-- Custom / No hotel --</option>'; hotels.forEach((h,i)=>{ let opt=document.createElement('option'); opt.value=i; opt.textContent=`${h.name} (${h.email})`; sel.appendChild(opt); }); sel.value='custom'; toggleHotelCustom(); }
+function toggleHotelCustom(){ let div=document.getElementById('hotac_customEmailDiv'); if(div) div.style.display=document.getElementById('hotac_hotelSelect').value==='custom'?'block':'none'; }
+function renderHotelList(){ let cont=document.getElementById('hotac_hotelsListContainer'); if(!cont) return; cont.innerHTML=''; hotels.forEach((h,i)=>{ let div=document.createElement('div'); div.style.background='rgba(0,0,0,0.3)'; div.style.margin='6px 0'; div.style.padding='6px'; div.style.borderRadius='12px'; div.style.display='flex'; div.style.gap='8px'; div.innerHTML=`<span style="flex:1;"><strong>${escapeHtml(h.name)}</strong><br>${escapeHtml(h.email)}</span><button class="hotac_del_hotel" data-idx="${i}" style="background:#b91c1c; border:none; color:white; padding:4px 10px;">Delete</button>`; cont.appendChild(div); }); document.querySelectorAll('.hotac_del_hotel').forEach(btn=>{ btn.onclick=()=>{ let idx=parseInt(btn.getAttribute('data-idx')); hotels.splice(idx,1); saveHotacData(); renderHotelList(); updateHotelSelect(); }; }); }
+function getHotelRooms(){ let s=document.getElementById('hotac_roomsSelect'); return s.value==='other'?document.getElementById('hotac_roomsOther').value.trim()||"Other":s.value; }
+function getHotelRoomType(){ let s=document.getElementById('hotac_roomTypeSelect'); return s.value==='other'?document.getElementById('hotac_roomTypeOther').value.trim()||"Other":s.value; }
+function getHotelBasis(){ let s=document.getElementById('hotac_basis'); return s.value==='other'?document.getElementById('hotac_basisOther').value.trim()||"Other":s.value; }
+function generateHotelPreview(){ let b=`Dear Team,\n\nI hope this email finds you well.\n\nKindly advise the availability of the following booking request:\n\n• Number Of rooms: ${getHotelRooms()}\n• Types of rooms: ${getHotelRoomType()}\n• Accommodation Basis: ${getHotelBasis()}\n• Payment Condition: ${document.getElementById('hotac_payment').value}\n• Check In: ${document.getElementById('hotac_checkin').value}\n• Check Out: ${document.getElementById('hotac_checkout').value}`; let c=document.getElementById('hotac_comment').value; if(c) b+=`\n\n• Additional comments:\n${c}`; b+=`\n\nAppreciate your soonest feedback.\n\nKind regards,`; return b; }
+function updateHotelPreview(){ let p=document.getElementById('hotac_preview'); if(p) p.innerText=generateHotelPreview(); }
+function getHotelRecipients(){ let to=[]; let sel=document.getElementById('hotac_hotelSelect'); if(sel.value!=='custom'){ let h=hotels[parseInt(sel.value)]; if(h) to.push(h.email); }else{ let cust=document.getElementById('hotac_customEmail').value.trim(); if(cust) to.push(cust); } if(hotacAdminEmails.to) hotacAdminEmails.to.split(',').forEach(e=>{ let t=e.trim(); if(t) to.push(t); }); return to; }
+function getHotelFullData(){ return `To: ${getHotelRecipients().join(', ')}\nCC: ${hotacAdminEmails.cc}\nBCC: ${hotacAdminEmails.bcc}\nSubject: HOTAC Booking Request\n\n${generateHotelPreview()}`; }
+function showHotelToast(m){ let d=document.getElementById('hotac_toastMsg'); if(d){ d.innerHTML=`<span style="background:#bef264; color:#000; padding:4px 10px; border-radius:20px;">${m}</span>`; setTimeout(()=>d.innerHTML='',3000); } }
+document.getElementById('hotac_copyTextBtn')?.addEventListener('click',()=>{ navigator.clipboard.writeText(generateHotelPreview()); showHotelToast('Copied'); });
+document.getElementById('hotac_copyFullBtn')?.addEventListener('click',()=>{ navigator.clipboard.writeText(getHotelFullData()); showHotelToast('Copied full'); });
+document.getElementById('hotac_emailBtn')?.addEventListener('click',()=>{ let to=getHotelRecipients().join(','); if(!to){ showHotelToast("No recipient"); return; } let link=`mailto:${to}?subject=HOTAC%20Booking%20Request&body=${encodeURIComponent(generateHotelPreview())}`; if(hotacAdminEmails.cc) link+=`&cc=${hotacAdminEmails.cc}`; if(hotacAdminEmails.bcc) link+=`&bcc=${hotacAdminEmails.bcc}`; window.location.href=link; showHotelToast('Opening email...'); });
+document.getElementById('hotac_roomsSelect')?.addEventListener('change',function(){ document.getElementById('hotac_roomsOtherDiv').style.display=this.value==='other'?'block':'none'; updateHotelPreview(); });
+document.getElementById('hotac_roomTypeSelect')?.addEventListener('change',function(){ document.getElementById('hotac_roomTypeOtherDiv').style.display=this.value==='other'?'block':'none'; updateHotelPreview(); });
+document.getElementById('hotac_basis')?.addEventListener('change',function(){ document.getElementById('hotac_basisOtherDiv').style.display=this.value==='other'?'block':'none'; updateHotelPreview(); });
+document.getElementById('hotac_roomsOther')?.addEventListener('input',updateHotelPreview);
+document.getElementById('hotac_roomTypeOther')?.addEventListener('input',updateHotelPreview);
+document.getElementById('hotac_basisOther')?.addEventListener('input',updateHotelPreview);
+document.getElementById('hotac_payment')?.addEventListener('input',updateHotelPreview);
+document.getElementById('hotac_checkin')?.addEventListener('change',updateHotelPreview);
+document.getElementById('hotac_checkout')?.addEventListener('change',updateHotelPreview);
+document.getElementById('hotac_comment')?.addEventListener('input',updateHotelPreview);
+document.getElementById('hotac_hotelSelect')?.addEventListener('change',()=>{ toggleHotelCustom(); updateHotelPreview(); });
+document.getElementById('hotac_customEmail')?.addEventListener('input',updateHotelPreview);
+let hotelModal=document.getElementById('hotac_adminModal');
+document.getElementById('hotacSettingsIcon')?.addEventListener('click',()=>{ if(prompt("Admin password:")==="admin123") hotelModal.style.display='flex'; else alert("Wrong"); });
+document.getElementById('hotac_closeModalBtn')?.addEventListener('click',()=>{ hotacAdminEmails.to=document.getElementById('hotac_adminToEmails').value; hotacAdminEmails.cc=document.getElementById('hotac_adminCC').value; hotacAdminEmails.bcc=document.getElementById('hotac_adminBCC').value; saveHotacData(); hotelModal.style.display='none'; });
+document.getElementById('hotac_addHotelBtn')?.addEventListener('click',()=>{ let n=document.getElementById('hotac_newHotelName').value.trim(); let e=document.getElementById('hotac_newHotelEmail').value.trim(); if(n&&e){ hotels.push({name:n,email:e}); saveHotacData(); renderHotelList(); updateHotelSelect(); document.getElementById('hotac_newHotelName').value=''; document.getElementById('hotac_newHotelEmail').value=''; }else alert("Fill both"); });
+loadHotacData(); toggleHotelCustom(); updateHotelPreview();
+
+// ========== Local Log ==========
+function loadHistory(){
+    let tbody=document.getElementById('historyBody'); if(!tbody) return;
+    tbody.innerHTML='';
+    localFlights.forEach((f,idx)=>{
+        let delBtn=(currentUser==='admin')?`<button onclick="deleteLocalFlight(${idx})" style="background:#e11d48; border:none; border-radius:1rem; padding:2px 6px;">🗑️</button>`:'';
+        tbody.innerHTML+=`<tr><td>${f.timestamp||'—'}</td><td><b>${f.flight}</b> (${f.reg})</b></td><td>${f.type}<td><td style="color:${f.allDone?'#10b981':'#f97316'}">${f.allDone?'COMPLETE':'PENDING'}</td><td>${f.user}</td><td><button onclick="editLocalFlight(${idx})" style="background:var(--accent); border:none; border-radius:1rem; padding:2px 6px;">✏️</button> ${delBtn}</td></tr>`;
+    });
+}
+function deleteLocalFlight(idx){ if(confirm("Delete?")){ localFlights.splice(idx,1); localStorage.setItem('localFlightsLog',JSON.stringify(localFlights)); loadHistory(); showToast("Deleted"); } }
+function editLocalFlight(idx){
+    let d=localFlights[idx];
+    activeFlight={flight:d.flight,reg:d.reg,type:d.type,airline:d.airline,arrTime:d.arrTime||"",depTime:d.depTime||""};
+    editingDocId=null;
+    attachments={};
+    for(let n of allItems){ let sid=cleanId(n); if(d.items&&d.items[n]&&d.items[n].attachments) attachments[sid]=d.items[n].attachments; }
+    document.getElementById('checklistArea').style.display='block';
+    buildChecklist();
+    setTimeout(()=>{
+        for(let n of allItems){ let sid=cleanId(n); if(d.items&&d.items[n]){ let sel=document.getElementById(`s_${sid}`); if(sel) sel.value=d.items[n].status; let note=document.getElementById(`n_${sid}`); if(note) note.value=d.items[n].note; updateItemStatus(sid); } }
+        refreshAttachUI();
+    },50);
+    document.getElementById('activeFlightTitle').innerHTML=`✏️ Editing: ${d.flight}`;
+    showPage('dashboard');
+}
+function filterHistory(){ let term=document.getElementById('historyFilter').value.toLowerCase(); document.querySelectorAll('#historyBody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(term)?'':'none'); }
+
+// ========== Tools ==========
+function startTimer(){ if(timerInterval) clearInterval(timerInterval); timerInterval=setInterval(()=>{ timerSeconds++; let h=Math.floor(timerSeconds/3600),m=Math.floor((timerSeconds%3600)/60),s=timerSeconds%60; document.getElementById('timerDisplay').innerText=`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`; },1000); }
+function stopTimer(){ clearInterval(timerInterval); timerInterval=null; showToast("Timer stopped"); }
+function addFuel(){ let qty=document.getElementById('fuelQtyTool').value; if(qty){ let li=document.createElement('li'); li.innerText=`${new Date().toLocaleTimeString()} - ${qty} L`; document.getElementById('fuelList').prepend(li); document.getElementById('fuelQtyTool').value=''; showToast(`Recorded ${qty} L`); } }
+
+// ========== User Management ==========
+function createUser(){
+    let u=document.getElementById('newUser').value.toLowerCase();
+    let p=document.getElementById('newPass').value;
+    if(!u||!p) return;
+    let users=JSON.parse(localStorage.getItem('localUsers')||'{}');
+    users[u]=p;
+    localStorage.setItem('localUsers',JSON.stringify(users));
+    showToast(`User ${u} created`);
+    loadUserList();
+}
+function deleteUser(username){
+    if(confirm(`Delete ${username}?`)){
+        let users=JSON.parse(localStorage.getItem('localUsers')||'{}');
+        delete users[username];
+        localStorage.setItem('localUsers',JSON.stringify(users));
+        loadUserList();
+        showToast(`User ${username} deleted`);
+    }
+}
+function loadUserList(){
+    let users=JSON.parse(localStorage.getItem('localUsers')||'{}');
+    let html="<b>Users:</b><br>";
+    for(let u in users){
+        html+=`🔹 ${u} `;
+        if(currentUser==='admin') html+=`<button class="delete-user-btn" onclick="deleteUser('${u}')">🗑️</button>`;
+        html+=`<br>`;
+    }
+    document.getElementById('userList').innerHTML=html;
+}
+
+// ========== Email Recipients ==========
+function loadEmailRecipients(){
+    let emails=JSON.parse(localStorage.getItem('emailRecipients')||'[]');
+    let container=document.getElementById('emailList');
+    if(!container) return;
+    container.innerHTML='<b>Recipients:</b><br>';
+    emails.forEach(e=>{ container.innerHTML+=`<div class="email-item">🔹 ${e} <button class="delete-email-btn" onclick="deleteEmail('${e}')">🗑️</button></div>`; });
+}
+function addEmail(email){
+    if(!email) return;
+    let emails=JSON.parse(localStorage.getItem('emailRecipients')||'[]');
+    if(!emails.includes(email)) emails.push(email);
+    localStorage.setItem('emailRecipients',JSON.stringify(emails));
+    loadEmailRecipients();
+}
+function deleteEmail(email){
+    let emails=JSON.parse(localStorage.getItem('emailRecipients')||'[]');
+    emails=emails.filter(e=>e!==email);
+    localStorage.setItem('emailRecipients',JSON.stringify(emails));
+    loadEmailRecipients();
+}
+document.getElementById('addEmailBtn').addEventListener('click',()=>{ let em=document.getElementById('newEmail').value.trim(); if(em) addEmail(em); else showToast("Enter email"); });
+
+// ========== Banners ==========
+function saveTopBanner(url){ storedTopBannerURL=url; localStorage.setItem('topBanner',url); updateBannerPreviews(); showToast("Top banner saved"); }
+function saveBottomBanner(url){ storedBottomBannerURL=url; localStorage.setItem('bottomBanner',url); updateBannerPreviews(); showToast("Bottom banner saved"); }
+function clearTopBanner(){ storedTopBannerURL=null; localStorage.removeItem('topBanner'); updateBannerPreviews(); showToast("Cleared top"); }
+function clearBottomBanner(){ storedBottomBannerURL=null; localStorage.removeItem('bottomBanner'); updateBannerPreviews(); showToast("Cleared bottom"); }
+function loadBanners(){ storedTopBannerURL=localStorage.getItem('topBanner'); storedBottomBannerURL=localStorage.getItem('bottomBanner'); updateBannerPreviews(); }
+function updateBannerPreviews(){
+    let topDiv=document.getElementById('topBannerPreview'); if(topDiv) topDiv.innerHTML=storedTopBannerURL?`<img src="${storedTopBannerURL}" style="max-height:60px;">`:'No banner';
+    let bottomDiv=document.getElementById('bottomBannerPreview'); if(bottomDiv) bottomDiv.innerHTML=storedBottomBannerURL?`<img src="${storedBottomBannerURL}" style="max-height:60px;">`:'No banner';
+}
+document.getElementById('topBannerUpload').addEventListener('change',e=>{ if(e.target.files[0]){ let r=new FileReader(); r.onload=ev=>saveTopBanner(ev.target.result); r.readAsDataURL(e.target.files[0]); } });
+document.getElementById('bottomBannerUpload').addEventListener('change',e=>{ if(e.target.files[0]){ let r=new FileReader(); r.onload=ev=>saveBottomBanner(ev.target.result); r.readAsDataURL(e.target.files[0]); } });
+document.getElementById('clearTopBannerBtn').addEventListener('click',clearTopBanner);
+document.getElementById('clearBottomBannerBtn').addEventListener('click',clearBottomBanner);
+
+// ========== Themes, Language, Clock ==========
+function setTheme(theme){ document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('ops_theme',theme); showToast(`Theme: ${theme}`); }
+const translations={en:{pending:"Pending",done:"Done",notes:"Notes",upload:"Upload",close:"Close",noAttach:"No attachments"},ar:{pending:"قيد الانتظار",done:"منجز",notes:"ملاحظات",upload:"رفع",close:"إغلاق",noAttach:"لا توجد مرفقات"}};
+function t(key){ return translations[currentLang][key]||key; }
+function setLanguage(lang){ currentLang=lang; localStorage.setItem('ops_lang',lang); applyLanguage(); }
+function applyLanguage(){ if(document.getElementById('checklistArea')?.style.display==='block') buildChecklist(); }
+document.getElementById('langSelector').addEventListener('change',e=>setLanguage(e.target.value));
+function updateClock(){ let now=new Date(); document.getElementById('liveClock').innerHTML=`🕘 ${now.toLocaleTimeString('en-GB',{hour12:false})} | UTC`; }
+setInterval(updateClock,1000); updateClock();
+function initTimePickers(){
+    flatpickr('.timepicker',{enableTime:true,noCalendar:true,dateFormat:"H:i",time_24hr:true});
+    flatpickr('.datepicker',{dateFormat:"Y-m-d"});
+    flatpickr('.hotac-datepicker',{dateFormat:"d/m/Y",allowInput:true});
+}
+window.showPage=function(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); let pg=document.getElementById(id); if(pg) pg.classList.add('active'); document.querySelectorAll('.sidebar .nav-item').forEach(n=>n.classList.toggle('active', n.getAttribute('data-page')===id)); document.getElementById('sidebar').classList.remove('open'); initTimePickers(); };
+function login(){
+    let u=document.getElementById('username').value.toLowerCase();
+    let p=document.getElementById('password').value;
+    let users=JSON.parse(localStorage.getItem('localUsers')||'{}');
+    if((u==='admin' && p==='zas123') || (users[u] && users[u]===p)){
+        currentUser=u; currentUserRole=(u==='admin')?'admin':'user';
+        document.getElementById('loginOverlay').style.display='none';
+        document.getElementById('mainApp').style.display='block';
+        if(u==='admin'){
+            document.getElementById('adminPanel').style.display='block';
+            document.getElementById('adminBannerPanel').style.display='block';
+            document.getElementById('emailAdminPanel').style.display='block';
+            document.getElementById('fuelAdminPanel').style.display='block';
+            document.getElementById('transferAdminPanel').style.display='block';
+            loadEmailRecipients();
+        }else{
+            document.getElementById('fuelAdminPanel').style.display='none';
+            document.getElementById('transferAdminPanel').style.display='none';
+        }
+        loadUserList(); loadBanners(); initTimePickers(); loadHistory(); loadHotacData(); 
+        updateTransferPreview(); updateHotelPreview();
+        showToast(`Welcome ${u}`);
+    }else showToast("Invalid credentials");
+}
+document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.add('open'));
+document.getElementById('closeSidebarBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.remove('open'));
+document.querySelectorAll('.sidebar .nav-item').forEach(i=>{ i.addEventListener('click',()=>{ showPage(i.getAttribute('data-page')); document.getElementById('sidebar').classList.remove('open'); }); });
+let savedTheme=localStorage.getItem('ops_theme'); if(savedTheme) setTheme(savedTheme);
+setLanguage(localStorage.getItem('ops_lang')||'en');
+initTimePickers();
+showPage('dashboard');
+loadLocalData();
+loadHotacData();
+updateTransferPreview();
+updateHotelPreview();
+</script>
+</body>
+</html>
